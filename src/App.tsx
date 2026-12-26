@@ -1,5 +1,5 @@
 import {useMemo,useState} from 'react';
-import {BookOpen,Sparkles,Search,Bookmark,ChevronLeft,ChevronRight,Download,Origami as OrigamiIcon,Clock3,Layers3,Menu,X} from 'lucide-react';
+import {BookOpen,Sparkles,Search,Bookmark,ChevronLeft,ChevronRight,Download,Layers as OrigamiIcon,Clock3,Layers3,Menu,X} from 'lucide-react';
 type Step={title:string;instruction:string;fold:'valley'|'mountain'|'reverse'};
 type Work={id:string;title:string;category:string;difficulty:string;time:string;description:string;emoji:string;steps:Step[];paperSize:string;materials:string[]};
 const works:Work[]=[
