@@ -1,0 +1,13 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import OpenAI from 'openai';
+import { z } from 'zod';
+const app=express(); app.use(cors()); app.use(express.json({limit:'1mb'}));
+const schema=z.object({subject:z.string().trim().min(2).max(100),level:z.enum(['beginner','intermediate','advanced']),paperSize:z.string().default('15cm × 15cm'),constraints:z.string().max(500).optional()});
+const demo=(subject:string,level:string,paperSize:string)=>({title:subject+'の折り紙',description:subject+'を作る折り方の構成案です。角と辺を丁寧に合わせてください。',difficulty:level,paperSize,materials:['正方形の折り紙 1枚'],steps:[{title:'中心線をつける',instruction:'紙を半分に折って折り筋をつけ、開きます。',fold:'valley'},{title:'角を中心に合わせる',instruction:'左右の角を中心線に合わせて折ります。',fold:'valley'},{title:'形を整える',instruction:'作品の特徴が出るように角度を調整して折ります。',fold:'mountain'},{title:'仕上げる',instruction:'全体をゆっくり開き、立体感と形を整えます。',fold:'mountain'}]});
+app.get('/api/health',(_req,res)=>res.json({ok:true,aiEnabled:Boolean(process.env.OPENAI_API_KEY)}));
+app.post('/api/generate',async(req,res)=>{const parsed=schema.safeParse(req.body);if(!parsed.success)return res.status(400).json({error:'入力内容を確認してください。'});const input=parsed.data;
+if(!process.env.OPENAI_API_KEY)return res.json({...demo(input.subject,input.level,input.paperSize),mode:'demo',notice:'APIキー未設定のためデモ用の構成案です。'});
+try{const client=new OpenAI({apiKey:process.env.OPENAI_API_KEY});const completion=await client.chat.completions.create({model:process.env.OPENAI_MODEL??'gpt-4o-mini',response_format:{type:'json_object'},messages:[{role:'system',content:'あなたは折り紙設計者です。物理的に実行可能な折り紙の手順を日本語で提案してください。JSONのみで返し、title,description,difficulty,paperSize,materials(string[]),steps({title,instruction,fold:valley|mountain|reverse}[])を含めてください。各手順は一つの動作に分け、曖昧さを避けてください。実物検証済みと主張しないでください。'},{role:'user',content:`題材:${input.subject}\n難易度:${input.level}\n紙:${input.paperSize}\n条件:${input.constraints??'特になし'}`} ]});const raw=completion.choices[0]?.message.content;if(!raw)throw new Error('empty AI response');const data=JSON.parse(raw);if(!Array.isArray(data.steps)||data.steps.length<2)throw new Error('invalid steps');res.json({...data,mode:'ai',notice:'AIが生成した未検証の折り方です。実際に折って成立性を確認してください。'});}catch(error){console.error(error);res.status(502).json({error:'生成に失敗しました。API設定と入力を確認してください。'});}});
+app.listen(Number(process.env.PORT??8787),()=>console.log('Origami API ready'));
