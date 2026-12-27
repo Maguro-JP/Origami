@@ -153,4 +153,63 @@ export const classicWorks: OrigamiWork[] = [
       { title: 'ふくらませる', instruction: '底の小さな穴からゆっくり息を吹き込み、四角い風船形に整えます。', fold: 'mountain' }
     ]
   }
+
+  ,
+  {
+    id: 'cup', title: '紙コップ', category: '実用品', difficulty: '初級', time: '5分',
+    description: '水を入れられる簡易カップ。短時間の使用向け。', emoji: '🥤',
+    paperSize: '15cm × 15cm', materials: ['正方形の紙 1枚'],
+    steps: [
+      { title: '三角形に折る', instruction: '正方形の紙を対角線で半分に折り、三角形にします。長い辺を下に置きます。', fold: 'valley' },
+      { title: '右角を折る', instruction: '右の角を反対側の斜辺に届くように左へ折ります。', fold: 'valley' },
+      { title: '左角を重ねる', instruction: '左の角を反対側へ折り、先ほどの三角形に重ねます。', fold: 'valley' },
+      { title: '口を開く', instruction: '上側の一枚を手前へ折り下げ、反対側も同様に折り込みます。上部を開いて底を平らに整えます。', fold: 'reverse' }
+    ]
+  },
+  {
+    id: 'envelope', title: '簡単な封筒', category: '実用品', difficulty: '初級', time: '6分',
+    description: '小さなメモやカードを入れられる封筒。', emoji: '✉️',
+    paperSize: '15cm × 15cm', materials: ['正方形の紙 1枚'],
+    steps: [
+      { title: 'ひし形に置く', instruction: '紙を色の面を下にして、角が上下左右を向くように置きます。', fold: 'valley' },
+      { title: '左右を折る', instruction: '左右の角を中心より少し重なる位置まで折ります。', fold: 'valley' },
+      { title: '下を折り上げる', instruction: '下の角を上へ折り、左右の重なりを覆います。', fold: 'valley' },
+      { title: '上をふたにする', instruction: '上の角を下へ折り、封筒のふたを作ります。必要に応じて差し込んで留めます。', fold: 'mountain' }
+    ]
+  },
+  {
+    id: 'corner-bookmark', title: '三角しおり', category: '実用品', difficulty: '初級', time: '3分',
+    description: '本のページの角にかぶせるシンプルなしおり。', emoji: '🔖',
+    paperSize: '7.5cm × 7.5cm', materials: ['正方形の紙 1枚'],
+    steps: [
+      { title: '三角形に折る', instruction: '正方形を対角線で半分に折り、三角形にします。', fold: 'valley' },
+      { title: '角を上へ折る', instruction: '手前の三角形の左右の角を頂点に合わせて折り上げます。', fold: 'valley' },
+      { title: 'ポケットを作る', instruction: '上の一枚の頂点を下へ折り、中央にポケットを作ります。', fold: 'mountain' },
+      { title: '端を差し込む', instruction: '左右の角をポケットの中へ差し込み、三角形の形を整えます。', fold: 'reverse' }
+    ]
+  },
+  {
+    id: 'pinwheel', title: 'かざぐるま', category: '飾り', difficulty: '初級', time: '6分',
+    description: '風を受けて回る、懐かしい紙のかざぐるま。', emoji: '🎐',
+    paperSize: '15cm × 15cm', materials: ['正方形の紙 1枚', '留め具（別途）', 'ストローまたは棒'],
+    steps: [
+      { title: '対角線を折る', instruction: '二本の対角線を折って開き、中心に折り筋をつけます。', fold: 'valley' },
+      { title: '切り込みを入れる', instruction: '四隅から中心へ向けて、中心の手前まで切り込みを入れます。※はさみを使用します。', fold: 'valley' },
+      { title: '羽を集める', instruction: '各三角形の同じ側の角を一つおきに中心へ集めます。折り筋は強くつけすぎないようにします。', fold: 'valley' },
+      { title: '中心を留める', instruction: '集めた角を留め具で固定し、棒に取り付けて羽が自由に回るようにします。', fold: 'reverse' }
+    ]
+  },
+  {
+    id: 'ninja-star', title: '手裏剣', category: '飾り', difficulty: '中級', time: '10分',
+    description: '同じ形のパーツを二つ組み合わせる伝統的な手裏剣。', emoji: '✴️',
+    paperSize: '7.5cm × 15cm（各パーツ）', materials: ['長方形の紙 2枚'],
+    steps: [
+      { title: '縦半分に折る', instruction: 'それぞれの紙を縦半分に折って細長くし、さらに横半分に折って中心をつけます。', fold: 'valley' },
+      { title: '反対向きの角を折る', instruction: '一枚目は上を右、下を左へ斜めに折ります。二枚目は上下を逆向きに折ります。', fold: 'valley' },
+      { title: '二つのパーツを重ねる', instruction: '二つのパーツを直角に重ね、中央で交差させます。', fold: 'valley' },
+      { title: '先端を差し込む', instruction: '上下の三角の先端を相手パーツのポケットへ差し込み、裏返して反対側も固定します。', fold: 'reverse' },
+      { title: '形を整える', instruction: '四方向へ均等に広げ、中央を押さえて形を整えます。', fold: 'mountain' }
+    ]
+  }
+
 ];
