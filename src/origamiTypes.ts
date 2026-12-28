@@ -9,5 +9,6 @@ export type OrigamiWork = {
   emoji: string;
   steps: FoldStep[];
   paperSize: string;
+  paperThicknessMm?: number;
   materials: string[];
 };
