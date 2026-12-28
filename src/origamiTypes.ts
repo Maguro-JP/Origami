@@ -7,6 +7,7 @@ export type CreaseLine = {
   angleDeg?: number;
 };
 export type StepGeometry = {
+  schemaVersion: 1;
   coordinateSystem: 'normalized-0-1';
   paperPolygon: Point2D[];
   creases: CreaseLine[];
