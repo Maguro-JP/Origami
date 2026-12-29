@@ -1,4 +1,4 @@
-import type { FoldStep, OrigamiWork } from './origamiTypes';
+import type { OrigamiWork } from './origamiTypes';
 
 export const classicWorks: OrigamiWork[] = [
   {
