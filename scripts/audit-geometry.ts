@@ -1,4 +1,5 @@
 import { classicWorks } from '../src/classicWorks';
+import { expandedWorks } from '../src/expandedWorks';
 
 type Point = { x: number; y: number };
 const failures: string[] = [];
@@ -18,7 +19,9 @@ function polygonArea(points: Point[]): number {
   }, 0)) / 2;
 }
 
-for (const work of classicWorks) {
+const catalogWorks = [...classicWorks, ...expandedWorks];
+
+for (const work of catalogWorks) {
   if (!work.steps.length) failures.push(`${work.id}: no folding steps`);
   work.steps.forEach((step, index) => {
     totalSteps += 1;
@@ -53,7 +56,7 @@ for (const work of classicWorks) {
   });
 }
 
-console.log(`Origami geometry audit: ${classicWorks.length} works, ${totalSteps} steps`);
+console.log(`Origami geometry audit: ${catalogWorks.length} works, ${totalSteps} steps`);
 console.log(`Diagrammed: ${diagrammedSteps}/${totalSteps}; missing diagrams: ${totalSteps - diagrammedSteps}`);
 if (failures.length) {
   console.error(`Geometry errors: ${failures.length}`);
