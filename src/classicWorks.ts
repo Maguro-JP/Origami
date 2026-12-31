@@ -134,11 +134,16 @@ export const classicWorks: OrigamiWork[] = [
     description: 'まっすぐ飛ばしやすい、基本形の紙飛行機。', emoji: '✈️',
     paperSize: 'A4用紙', materials: ['A4などの長方形の紙 1枚'],
     steps: [
-      { title: '縦半分に折る', instruction: '長辺を合わせて縦半分に折り、中心線をつけて開きます。', fold: 'valley' },
-      { title: '先端を作る', instruction: '上の左右の角を中心線に合わせて折り、先端を三角形にします。', fold: 'valley' },
-      { title: '先端を細くする', instruction: 'できた斜めの辺をもう一度中心線に合わせて折り、細長い先端にします。', fold: 'valley' },
-      { title: '胴体を折る', instruction: '中心線に沿って全体を内側に半分に折ります。', fold: 'valley' },
-      { title: '翼を作る', instruction: '左右それぞれ上の辺を胴体の下辺に合わせて折り、翼を作ります。左右対称に整えます。', fold: 'valley' }
+      { title: '縦半分に折る', instruction: '長辺を合わせて縦半分に折り、中心線をつけて開きます。', fold: 'valley',
+        geometry: { schemaVersion: 1, coordinateSystem: 'normalized-0-1', paperPolygon: [{x:0.2,y:0.02},{x:0.8,y:0.02},{x:0.8,y:0.98},{x:0.2,y:0.98}], creases: [{id:'center',start:{x:0.5,y:0.02},end:{x:0.5,y:0.98},fold:'valley'}] } },
+      { title: '先端を作る', instruction: '上の左右の角を中心線に合わせて折り、先端を三角形にします。', fold: 'valley',
+        geometry: { schemaVersion: 1, coordinateSystem: 'normalized-0-1', paperPolygon: [{x:0.5,y:0.02},{x:0.8,y:0.34},{x:0.8,y:0.98},{x:0.2,y:0.98},{x:0.2,y:0.34}], creases: [{id:'left-nose',start:{x:0.2,y:0.02},end:{x:0.5,y:0.34},fold:'valley'},{id:'right-nose',start:{x:0.8,y:0.02},end:{x:0.5,y:0.34},fold:'valley'},{id:'center',start:{x:0.5,y:0.02},end:{x:0.5,y:0.98},fold:'valley'}] } },
+      { title: '先端を細くする', instruction: 'できた斜めの辺をもう一度中心線に合わせて折り、細長い先端にします。', fold: 'valley',
+        geometry: { schemaVersion: 1, coordinateSystem: 'normalized-0-1', paperPolygon: [{x:0.5,y:0.02},{x:0.65,y:0.39},{x:0.8,y:0.47},{x:0.8,y:0.98},{x:0.2,y:0.98},{x:0.2,y:0.47},{x:0.35,y:0.39}], creases: [{id:'left-narrow',start:{x:0.35,y:0.39},end:{x:0.5,y:0.47},fold:'valley'},{id:'right-narrow',start:{x:0.65,y:0.39},end:{x:0.5,y:0.47},fold:'valley'},{id:'center',start:{x:0.5,y:0.02},end:{x:0.5,y:0.98},fold:'valley'}] } },
+      { title: '胴体を折る', instruction: '中心線に沿って全体を内側に半分に折ります。', fold: 'valley',
+        geometry: { schemaVersion: 1, coordinateSystem: 'normalized-0-1', paperPolygon: [{x:0.5,y:0.02},{x:0.65,y:0.39},{x:0.8,y:0.47},{x:0.8,y:0.98},{x:0.2,y:0.98},{x:0.2,y:0.47},{x:0.35,y:0.39}], creases: [{id:'body-fold',start:{x:0.5,y:0.02},end:{x:0.5,y:0.98},fold:'valley'}] } },
+      { title: '翼を作る', instruction: '左右それぞれ上の辺を胴体の下辺に合わせて折り、翼を作ります。左右対称に整えます。', fold: 'valley',
+        geometry: { schemaVersion: 1, coordinateSystem: 'normalized-0-1', paperPolygon: [{x:0.5,y:0.02},{x:0.57,y:0.42},{x:0.98,y:0.72},{x:0.83,y:0.83},{x:0.58,y:0.72},{x:0.55,y:0.98},{x:0.45,y:0.98},{x:0.42,y:0.72},{x:0.17,y:0.83},{x:0.02,y:0.72},{x:0.43,y:0.42}], creases: [{id:'left-wing',start:{x:0.5,y:0.42},end:{x:0.02,y:0.72},fold:'valley'},{id:'right-wing',start:{x:0.5,y:0.42},end:{x:0.98,y:0.72},fold:'valley'}] } }
     ]
   },
   {
