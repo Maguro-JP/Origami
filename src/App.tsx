@@ -8,7 +8,7 @@ const works:Work[]=[
 {id:'tulip',title:'チューリップ',category:'植物',difficulty:'初級',time:'8分',description:'花と茎を組み合わせて飾れるチューリップ。',emoji:'🌷',paperSize:'15cm × 15cm',materials:['正方形の折り紙 2枚'],steps:[{title:'花の基本形',instruction:'花用の紙を三角形に折り、中心線をつけます。',fold:'valley'},{title:'花びらを作る',instruction:'左右の角を上に向けて折り、花びらの丸みを整えます。',fold:'mountain'},{title:'茎を作る',instruction:'緑の紙の対角を中心に合わせて細く折ります。',fold:'valley'},{title:'組み合わせる',instruction:'花の下部に茎を合わせ、葉の角度を調整します。',fold:'mountain'}]},
 {id:'boat',title:'紙の船',category:'乗り物',difficulty:'初級',time:'6分',description:'開くと船の形になる昔ながらの紙の船。',emoji:'⛵',paperSize:'A4用紙',materials:['長方形の紙 1枚'],steps:[{title:'半分に折る',instruction:'長方形の紙を横半分に折ります。',fold:'valley'},{title:'角を折る',instruction:'左右の上角を中心に合わせて三角に折ります。',fold:'valley'},{title:'底を折る',instruction:'下に残った紙の帯を表裏それぞれ上に折ります。',fold:'mountain'},{title:'船の形に開く',instruction:'下から開いて四角形につぶし、角を折り上げて船形に整えます。',fold:'reverse'}]},
 {id:'star',title:'ラッキースター',category:'飾り',difficulty:'中級',time:'12分',description:'細長い紙から作る、ぷっくり立体的な星。',emoji:'⭐',paperSize:'幅1cmの細長い紙',materials:['細長い紙 1本'],steps:[{title:'結び目を作る',instruction:'紙の端で五角形の結び目を作り、平らにつぶします。',fold:'valley'},{title:'五角形に巻く',instruction:'長い方の紙を五角形の辺に沿って巻きつけます。',fold:'valley'},{title:'端を差し込む',instruction:'残った端を五角形の隙間に差し込みます。',fold:'reverse'},{title:'立体にする',instruction:'五角形の辺の中央を指で押し、ふくらみを作ります。',fold:'mountain'}]}];
-const cats=['すべて','動物','植物','乗り物','飾り','実用品','AI作品'];
+const cats=['すべて','動物','植物','乗り物','建物','飾り','実用品','AI作品'];
 function FoldDiagram({step}:{step:Step}) {
   const geometry=step.geometry;
   const mountain=step.fold==='mountain';
