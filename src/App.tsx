@@ -1,34 +1,71 @@
-import {useEffect,useMemo,useState} from 'react';
-import {BookOpen,Sparkles,Search,Bookmark,ChevronLeft,ChevronRight,Download,Layers as OrigamiIcon,Clock3,Layers3,Menu,X} from 'lucide-react';
-import type { FoldStep as Step, OrigamiWork as Work } from './origamiTypes';
-import { classicWorks } from './classicWorks';
-import { expandedWorks } from './expandedWorks';
-const works:Work[]=[
-{id:'crane',title:'伝統的な鶴',category:'動物',difficulty:'初級',time:'10分',description:'折り紙の定番。羽を広げた美しい鶴。',emoji:'🕊️',paperSize:'15cm × 15cm',materials:['正方形の折り紙 1枚'],steps:[{title:'対角線を折る',instruction:'色の面を下に置き、対角線で半分に折ります。開いて反対側にも折り筋をつけます。',fold:'valley'},{title:'基本形にたたむ',instruction:'縦横の中心線にも折り筋をつけ、折り筋に沿って四角い基本形にたたみます。',fold:'valley'},{title:'左右を中心へ',instruction:'開く側を下に置き、左右の辺を中心線に合わせて折ります。',fold:'valley'},{title:'細長く引き出す',instruction:'上の三角を折って戻し、下から一枚を持ち上げて折り筋に沿って細長く開きます。裏側も同様です。',fold:'reverse'},{title:'首と尾を作る',instruction:'細い部分を内側に折り込む中割り折りで首と尾を作ります。',fold:'reverse'},{title:'羽を仕上げる',instruction:'先端を小さく折って頭を作り、左右の面を引き広げて羽を整えます。',fold:'mountain'}]},
-{id:'fox',title:'きつねの顔',category:'動物',difficulty:'初級',time:'5分',description:'一枚の紙からできるかわいいきつねの顔。',emoji:'🦊',paperSize:'15cm × 15cm',materials:['正方形の折り紙 1枚','ペン（顔を描く場合）'],steps:[
-{title:'三角に折る',instruction:'色の面を下にして正方形を置き、下の角を上の角に重ねて対角線で半分に折ります。折り筋をしっかりつけ、三角形の頂点が上に来る向きに置きます。',fold:'valley',geometry:{schemaVersion:1,coordinateSystem:'normalized-0-1',paperPolygon:[{x:0.5,y:0.04},{x:0.04,y:0.94},{x:0.96,y:0.94}],creases:[{id:'diagonal',start:{x:0.04,y:0.94},end:{x:0.96,y:0.94},fold:'valley'}]}},
-{title:'左右を折って耳を作る',instruction:'三角形の左右の下角を、中心線の近くを目安に斜め上へ折ります。左右の先端が耳になり、中央に顔の上部が残るように角度をそろえます。',fold:'valley',geometry:{schemaVersion:1,coordinateSystem:'normalized-0-1',paperPolygon:[{x:0.5,y:0.04},{x:0.08,y:0.43},{x:0.29,y:0.58},{x:0.5,y:0.39},{x:0.71,y:0.58},{x:0.92,y:0.43}],creases:[{id:'left-ear',start:{x:0.04,y:0.94},end:{x:0.29,y:0.58},fold:'valley'},{id:'right-ear',start:{x:0.96,y:0.94},end:{x:0.71,y:0.58},fold:'valley'}]}},
-{title:'あごを折る',instruction:'下に残った三角の先端を上へ折り返し、顔の下側を平らに整えます。折り返す幅を左右でそろえ、裏側へ少し差し込むようにすると形が安定します。',fold:'mountain',geometry:{schemaVersion:1,coordinateSystem:'normalized-0-1',paperPolygon:[{x:0.5,y:0.04},{x:0.08,y:0.43},{x:0.29,y:0.58},{x:0.5,y:0.39},{x:0.71,y:0.58},{x:0.92,y:0.43},{x:0.78,y:0.83},{x:0.5,y:0.96},{x:0.22,y:0.83}],creases:[{id:'chin-fold',start:{x:0.22,y:0.83},end:{x:0.78,y:0.83},fold:'mountain'}]}},
-{title:'裏返して顔を仕上げる',instruction:'全体を裏返し、左右の耳とあごの形を整えます。目と鼻を描けば完成です。',fold:'mountain',geometry:{schemaVersion:1,coordinateSystem:'normalized-0-1',paperPolygon:[{x:0.5,y:0.04},{x:0.08,y:0.43},{x:0.29,y:0.58},{x:0.5,y:0.39},{x:0.71,y:0.58},{x:0.92,y:0.43},{x:0.78,y:0.83},{x:0.5,y:0.96},{x:0.22,y:0.83}],creases:[]}}
-]},
-{id:'tulip',title:'チューリップ',category:'植物',difficulty:'初級',time:'8分',description:'花と茎を組み合わせて飾れるチューリップ。',emoji:'🌷',paperSize:'15cm × 15cm',materials:['正方形の折り紙 2枚'],steps:[{title:'花の基本形',instruction:'花用の紙を三角形に折り、中心線をつけます。',fold:'valley'},{title:'花びらを作る',instruction:'左右の角を上に向けて折り、花びらの丸みを整えます。',fold:'mountain'},{title:'茎を作る',instruction:'緑の紙の対角を中心に合わせて細く折ります。',fold:'valley'},{title:'組み合わせる',instruction:'花の下部に茎を合わせ、葉の角度を調整します。',fold:'mountain'}]},
-{id:'boat',title:'紙の船',category:'乗り物',difficulty:'初級',time:'6分',description:'開くと船の形になる昔ながらの紙の船。',emoji:'⛵',paperSize:'A4用紙',materials:['長方形の紙 1枚'],steps:[{title:'半分に折る',instruction:'長方形の紙を横半分に折ります。',fold:'valley'},{title:'角を折る',instruction:'左右の上角を中心に合わせて三角に折ります。',fold:'valley'},{title:'底を折る',instruction:'下に残った紙の帯を表裏それぞれ上に折ります。',fold:'mountain'},{title:'船の形に開く',instruction:'下から開いて四角形につぶし、角を折り上げて船形に整えます。',fold:'reverse'}]},
-{id:'star',title:'ラッキースター',category:'飾り',difficulty:'中級',time:'12分',description:'細長い紙から作る、ぷっくり立体的な星。',emoji:'⭐',paperSize:'幅1cmの細長い紙',materials:['細長い紙 1本'],steps:[{title:'結び目を作る',instruction:'紙の端で五角形の結び目を作り、平らにつぶします。',fold:'valley'},{title:'五角形に巻く',instruction:'長い方の紙を五角形の辺に沿って巻きつけます。',fold:'valley'},{title:'端を差し込む',instruction:'残った端を五角形の隙間に差し込みます。',fold:'reverse'},{title:'立体にする',instruction:'五角形の辺の中央を指で押し、ふくらみを作ります。',fold:'mountain'}]}];
-const cats=['すべて','動物','植物','乗り物','建物','飾り','実用品','AI作品'];
-function FoldDiagram({step}:{step:Step}) {
-  const geometry=step.geometry;
-  const mountain=step.fold==='mountain';
-  const reverse=step.fold==='reverse';
-  const foldLabel=mountain?'山折り':reverse?'逆方向の折り（詳細未指定）':'谷折り';
-  const point=(p:{x:number;y:number})=>`${30+p.x*260},${10+p.y*190}`;
-  if(geometry) return <div className="fold-diagram-wrap"><svg viewBox="0 0 320 220" className="fold-svg" role="img" aria-label={step.title+'の工程形状と折り線'}><polygon points={geometry.paperPolygon.map(point).join(' ')} fill="#f9faf4" stroke="#71836b" strokeWidth="2"/>{geometry.creases.map(line=><g key={line.id}><line x1={30+line.start.x*260} y1={10+line.start.y*190} x2={30+line.end.x*260} y2={10+line.end.y*190} stroke={line.fold==='mountain'?'#bd765f':line.fold==='reverse'?'#8b70b5':'#6689a4'} strokeWidth="2.5" strokeDasharray="7 5"/><circle cx={30+line.start.x*260} cy={10+line.start.y*190} r="2.5" fill="#526b58"/></g>)}</svg><small className="diagram-disclaimer">工程形状データに基づく図です。紙厚・折り重なりの物理検証は含みません。</small></div>;
-  return <div className="fold-diagram-wrap guide-placeholder" role="img" aria-label={step.title+'。工程図は未登録です。'}><div className="guide-placeholder-paper"><span>{reverse?'↶':mountain?'⌃':'⌄'}</span><b>{foldLabel}</b><small>STEP DIAGRAM NOT AVAILABLE</small></div><small className="diagram-disclaimer">この工程の正確な紙形状図は未登録です。誤った図を表示しないため、説明文を確認して折ってください。</small></div>;
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Bookmark } from 'lucide-react';
+import { findWork } from './catalog';
+import AiWorkPage from './components/AiWorkPage';
+import Library from './components/Library';
+import WorkPage from './components/WorkPage';
+import { LIBRARY, parseRoute, useHash } from './route';
+import { NO_FILTER } from './search';
+import { readAiWorks, useSavedIds } from './storage';
+
+const SITE = 'Origami — 折り紙のアトリエ';
+
+export default function App() {
+  const hash = useHash();
+  const route = useMemo(() => parseRoute(hash), [hash]);
+  const { ids: savedIds, toggle } = useSavedIds();
+  const [aiWorks] = useState(readAiWorks);
+  // 作品を見た後に一覧へ戻っても、しぼり込みと位置を保つ。
+  const [filter, setFilter] = useState(NO_FILTER);
+  const listPosition = useRef(0);
+
+  const workId = route.page === 'work' ? route.id : null;
+  const work = workId ? findWork(workId) : undefined;
+  const aiWork = workId && !work ? aiWorks.find(item => item.id === workId) : undefined;
+  const title = work?.title ?? aiWork?.title;
+  useEffect(() => { document.title = title ? `${title}の折り方 | ${SITE}` : SITE; }, [title]);
+
+  const lastWork = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (workId) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      lastWork.current = workId;
+      return;
+    }
+    window.scrollTo({ top: listPosition.current, behavior: 'instant' });
+    if (lastWork.current) document.getElementById(`card-${lastWork.current}`)?.focus({ preventScroll: true });
+    const remember = () => { listPosition.current = window.scrollY; };
+    window.addEventListener('scroll', remember, { passive: true });
+    return () => window.removeEventListener('scroll', remember);
+  }, [workId]);
+  useEffect(() => { window.history.scrollRestoration = 'manual'; }, []);
+
+  const showSaved = () => {
+    setFilter({ ...NO_FILTER, onlySaved: true });
+    if (workId) window.location.hash = LIBRARY;
+    // 一覧に切り替わった後で、作品の並びまで移る。
+    setTimeout(() => document.getElementById('works')?.scrollIntoView());
+  };
+  const showTop = () => {
+    listPosition.current = 0;
+    lastWork.current = null;
+    if (!workId) window.scrollTo(0, 0);
+  };
+
+  return <>
+    <header className="site-head"><div className="wrap">
+      <a className="brand" href={LIBRARY} onClick={showTop}>
+        <svg viewBox="0 0 32 32" aria-hidden><path d="M2 30 2 8 24 30Z" fill="#cf3216"/><path d="M2 8 24 30 30 2Z" fill="#f58a1f"/><path d="M2 8 13 19 30 2Z" fill="#1b1714"/></svg>
+        <b>Origami</b><span>折り紙のアトリエ</span>
+      </a>
+      <button type="button" className="head-saved" onClick={showSaved}><Bookmark/>保存した作品<b>{savedIds.length}</b></button>
+    </div></header>
+    <main>
+      {work && route.page === 'work' ? <WorkPage key={work.id} work={work} step={route.step} savedIds={savedIds} onToggleSaved={toggle}/>
+        : aiWork ? <AiWorkPage work={aiWork} saved={savedIds.includes(aiWork.id)} onToggleSaved={() => toggle(aiWork.id)}/>
+          : workId ? <div className="wrap empty not-found"><h1>作品が見つかりません</h1><p>URLが変わったか、別のブラウザーに保存した作品の可能性があります。</p><a className="button" href={LIBRARY}>作品一覧へ</a></div>
+            : <Library filter={filter} onFilter={setFilter} aiWorks={aiWorks} savedIds={savedIds} onToggleSaved={toggle}/>}
+    </main>
+    <footer className="site-foot"><div className="wrap"><p>Origami — 折り紙のアトリエ</p></div></footer>
+  </>;
 }
-export default function App(){const[tab,setTab]=useState<'library'|'studio'>('library'),[query,setQuery]=useState(''),[category,setCategory]=useState('すべて'),[selected,setSelected]=useState<Work|null>(null),[step,setStep]=useState(0),[saved,setSaved]=useState<string[]>(()=>{try{return JSON.parse(localStorage.getItem('origami:saved')??'[]')}catch{return []}}),[aiWorks,setAiWorks]=useState<Work[]>(()=>{try{return JSON.parse(localStorage.getItem('origami:works')??'[]')}catch{return []}}),[subject,setSubject]=useState(''),[level,setLevel]=useState('beginner'),[paper,setPaper]=useState('15cm × 15cm'),[paperThickness,setPaperThickness]=useState(0.1),[constraints,setConstraints]=useState(''),[generated,setGenerated]=useState<Work|null>(null),[loading,setLoading]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState(''),[mobile,setMobile]=useState(false),[onlySaved,setOnlySaved]=useState(false),[onlyDiagrammed,setOnlyDiagrammed]=useState(false);
-useEffect(()=>{localStorage.setItem('origami:saved',JSON.stringify(saved))},[saved]);useEffect(()=>{localStorage.setItem('origami:works',JSON.stringify(aiWorks))},[aiWorks]);
-const filtered=useMemo(()=>[...works,...classicWorks,...expandedWorks,...aiWorks].filter(w=>(category==='すべて'||w.category===category)&&(w.title+w.description).toLowerCase().includes(query.toLowerCase())&&(!onlySaved||saved.includes(w.id))&&(!onlyDiagrammed||(w.steps.length>0&&w.steps.every(s=>!!s.geometry)))),[category,query,onlySaved,onlyDiagrammed,saved]);
-function openWork(w:Work){setSelected(w);setStep(0)}
-async function generate(){if(subject.trim().length<2){setError('作りたいものを2文字以上で入力してください。');return}setLoading(true);setError('');setGenerated(null);try{const r=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject,level,paperSize:paper,paperThicknessMm:paperThickness,constraints})});const d=await r.json();if(!r.ok)throw new Error(d.error??'生成に失敗しました');const work:Work={id:'ai-'+Date.now(),title:d.title,category:'AI作品',difficulty:level==='beginner'?'初級':level==='intermediate'?'中級':'上級',time:`${Math.max(5,(d.steps?.length??4)*3)}分`,description:d.description,emoji:'✨',steps:d.steps,paperSize:d.paperSize??paper,paperThicknessMm:d.paperThicknessMm??paperThickness,materials:d.materials??['折り紙 1枚']};setGenerated(work);setAiWorks(existing=>[work,...existing]);setNotice(d.notice??'生成しました')}catch(e){setError(e instanceof Error?e.message:'通信エラー')}finally{setLoading(false)}}
-function exportWork(w:Work){const url=URL.createObjectURL(new Blob([JSON.stringify(w,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download=w.title+'.json';a.click();URL.revokeObjectURL(url)}
-return <div className="shell"><aside className={mobile?'sidebar show':'sidebar'}><div className="brand"><div className="brand-icon"><OrigamiIcon/></div><div><b>origami</b><small>折り紙のアトリエ</small></div><button className="close-menu" onClick={()=>setMobile(false)}><X/></button></div><p className="side-label">WORKSPACE</p><button className={tab==='library'?'nav active':'nav'} onClick={()=>{setTab('library');setSelected(null);setMobile(false)}}><BookOpen/>作品ライブラリ</button><div className="side-bottom"><b>一枚の紙から、無限のかたち。</b><p>折る楽しさを、もっと自由に。</p><small>ORIGAMI STUDIO · 2026</small></div></aside><main><header><button className="hamb" onClick={()=>setMobile(true)}><Menu/></button><span>Origami　/　{selected?selected.title:tab==='library'?'作品ライブラリ':'AIスタジオ'}</span><small>● 作品を探す・つくる</small></header>
-{selected?<section className="detail"><button className="back" onClick={()=>setSelected(null)}><ChevronLeft/>ライブラリに戻る</button><div className="detail-grid"><div className="detail-art"><span>{selected.emoji}</span><small>PAPER STUDY / {selected.category}</small></div><div><label>FOLDING GUIDE · {selected.category}</label><h1>{selected.title}</h1><p>{selected.description}</p><div className="meta"><span><Clock3/>{selected.time}</span><span><Layers3/>{selected.difficulty}</span></div><b>用意するもの</b>{selected.materials.map(x=><p key={x}>· {x}</p>)}<button className="primary" onClick={()=>setStep(0)}>折り方を見る <ChevronRight/></button><button className="plain" onClick={()=>setSaved(s=>s.includes(selected.id)?s.filter(x=>x!==selected.id):[...s,selected.id])}><Bookmark/>{saved.includes(selected.id)?'保存済み':'お気に入りに保存'}</button></div></div><div className="guide"><div className="guide-head"><div><label>STEP BY STEP</label><h2>折り方ガイド</h2></div><b>{step+1} <small>/ {selected.steps.length}</small></b></div><div className="progress"><span style={{width:`${(step+1)/selected.steps.length*100}%`}}/></div><div className="step-jump" aria-label="工程一覧">{selected.steps.map((item,index)=><button type="button" key={index} className={step===index?"current":step>index?"passed":""} aria-label={`ステップ${index+1}: ${item.title}`} aria-current={step===index?"step":undefined} onClick={()=>setStep(index)}><span>{String(index+1).padStart(2,"0")}</span><small>{item.title}</small></button>)}</div><div className="step-grid"><div className="step-picture"><FoldDiagram step={selected.steps[step]}/><small>STEP {String(step+1).padStart(2,'0')} · {selected.steps.filter(s=>s.geometry).length}/{selected.steps.length} 図解</small></div><div><label>{selected.steps[step].fold.toUpperCase()} FOLD</label><h3>{selected.steps[step].title}</h3><p>{selected.steps[step].instruction}</p></div></div><div className="controls"><button disabled={!step} onClick={()=>setStep(s=>s-1)}> <ChevronLeft/>前へ</button><button className="primary" onClick={()=>step===selected.steps.length-1?setSelected(null):setStep(s=>s+1)}>{step===selected.steps.length-1?'完了':'次のステップ'} <ChevronRight/></button></div></div></section>:tab==='library'?<section className="page"><div className="hero"><div><label>THE ART OF PAPER FOLDING</label><h1>一枚の紙から、<br/><em>物語</em>がはじまる。</h1><p>折って、重ねて、かたちにする。<br/>お気に入りの折り紙を見つけよう。</p><button className="primary" onClick={()=>{setCategory('すべて');setQuery('');setOnlySaved(false)}}><BookOpen/>作品ライブラリを見る <ChevronRight/></button></div><div className="hero-bird">🕊️</div><small>FOLD YOUR IMAGINATION</small></div><div className="section-head"><div><label>DISCOVER YOUR NEXT FOLD</label><h2>作品をさがす</h2></div><small>{filtered.length} WORKS</small></div><div className="search"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="作品名やキーワードで検索..."/></div><div className="categories">{cats.map(c=><button className={category===c?'chosen':''} key={c} onClick={()=>setCategory(c)}>{c}</button>)}<button className={onlySaved?'chosen':''} onClick={()=>setOnlySaved(v=>!v)}>保存した作品 ({saved.length})</button><button className={onlyDiagrammed?'chosen':''} onClick={()=>setOnlyDiagrammed(v=>!v)}>全工程図解あり</button></div><div className="cards">{filtered.map((w,i)=><article key={w.id} onClick={()=>openWork(w)}><div className={'card-art tone-'+i%5}><span>{w.emoji}</span><button onClick={e=>{e.stopPropagation();setSaved(s=>s.includes(w.id)?s.filter(x=>x!==w.id):[...s,w.id])}}><Bookmark fill={saved.includes(w.id)?'currentColor':'none'}/></button></div><div className="card-copy"><small>{w.category} · {w.difficulty}</small><h3>{w.title}</h3><small className={w.steps.every(s=>s.geometry)?'guide-status complete':'guide-status'}>{w.steps.filter(s=>s.geometry).length===w.steps.length?'全工程図解あり':`工程図解 ${w.steps.filter(s=>s.geometry).length}/${w.steps.length} · 未整備あり`}</small><p>{w.description}</p><footer><span><Clock3/>{w.time}</span><b>折り方を見る <ChevronRight/></b></footer></div></article>)}</div>{!filtered.length&&<p className="empty">作品が見つかりませんでした。</p>}</section>:<section className="studio"><div className="studio-title"><label>YOUR CREATIVE PAPER LAB</label><h1>想像を、<em>折り方</em>に。</h1><p>作りたいものを教えてください。AIが折り方の構成案を考えます。</p></div><div className="studio-grid"><div className="form-panel"><h3><Sparkles/> AI折り紙デザイナー <i>BETA</i></h3><label>何を作りたいですか？</label><textarea rows={4} value={subject} onChange={e=>setSubject(e.target.value)} placeholder="例：羽ばたく鳥、立体的なバラ、ドラゴン..."/><label>難易度</label><div className="levels">{[['beginner','初級'],['intermediate','中級'],['advanced','上級']].map(([v,n])=><button className={level===v?'chosen':''} key={v} onClick={()=>setLevel(v)}>{n}</button>)}</div><label>使用する紙のサイズ</label><select value={paper} onChange={e=>setPaper(e.target.value)}><option>15cm × 15cm</option><option>20cm × 20cm</option><option>7.5cm × 7.5cm</option><option>A4用紙</option></select><label>紙の厚さ</label><select value={paperThickness} onChange={e=>setPaperThickness(Number(e.target.value))}><option value={0.05}>薄手（0.05 mm）</option><option value={0.1}>標準（0.10 mm）</option><option value={0.15}>厚手（0.15 mm）</option><option value={0.2}>厚紙（0.20 mm）</option></select><label>追加のリクエスト（任意）</label><input value={constraints} onChange={e=>setConstraints(e.target.value)} placeholder="ハサミを使わない、1枚だけで作る"/><button className="primary generate" disabled={loading} onClick={generate}><Sparkles/>{loading?'折り方を考えています...':'折り方を生成する'} <ChevronRight/></button>{error&&<p className="error">{error}</p>}</div><div className="result-panel">{generated?<><div className="result-top"><label>✦ GENERATION RESULT</label><button onClick={()=>exportWork(generated)}><Download/></button></div><div className="result-art">✨</div><small>AI作品 · {generated.difficulty}</small><h2>{generated.title}</h2><p>{generated.description}</p><p>{generated.paperSize} · 厚さ {generated.paperThicknessMm??0.1} mm · {generated.time}</p><button className="primary" onClick={()=>openWork(generated)}>手順を確認する <ChevronRight/></button><button className="plain" onClick={()=>setSaved(s=>s.includes(generated.id)?s.filter(id=>id!==generated.id):[...s,generated.id])}><Bookmark/>お気に入りに保存</button><p className="notice">{notice}</p></>:<div className="placeholder"><div>✳</div><h3>ここに、あなたの作品が生まれます。</h3><p>作りたいものを入力して「折り方を生成する」を押してください。</p><label>IDEA</label>{['空を飛ぶドラゴン','小さな花束','立体の星'].map(x=><button key={x} onClick={()=>setSubject(x)}>＋ {x}</button>)}</div>}</div></div><p className="footnote">AIが提案する手順は未検証の構成案です。実際に折って成立性を確認してください。</p></section>}<footer className="site-foot">© 2026 ORIGAMI STUDIO <span>MADE FOR THE LOVE OF PAPER</span></footer></main></div>}

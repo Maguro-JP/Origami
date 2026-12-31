@@ -12,7 +12,8 @@
     "client": "vite --host 0.0.0.0",
     "build": "tsx scripts/audit-geometry.ts && tsc -b && vite build",
     "start": "tsx server/dev.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test \"tests/*.test.ts\" \"tests/*.test.tsx\""
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",
