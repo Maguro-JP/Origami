@@ -213,3 +213,5 @@ export const classicWorks: OrigamiWork[] = [
   }
 
 ];
+import { expandedWorks } from './expandedWorks';
+classicWorks.push(...expandedWorks);
