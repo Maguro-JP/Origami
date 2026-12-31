@@ -18,10 +18,10 @@ export const classicWorks: OrigamiWork[] = [
     description: '垂れ耳が特徴の、簡単な犬の顔。', emoji: '🐶',
     paperSize: '15cm × 15cm', materials: ['正方形の折り紙 1枚', 'ペン（任意）'],
     steps: [
-      { title: '三角形に折る', instruction: '色の面を外側にして、対角線で半分に折り三角形にします。', fold: 'valley' },
-      { title: '耳を折る', instruction: '左右の角を斜め下へ折り、垂れた耳を作ります。左右の幅をそろえます。', fold: 'valley' },
-      { title: 'あごを作る', instruction: '下の頂点を少し上へ折り、顔の下側を平らにします。', fold: 'mountain' },
-      { title: '顔を仕上げる', instruction: '裏返して目や鼻を描き、耳と輪郭を整えます。', fold: 'mountain' }
+      { title: '三角形に折る', instruction: '色の面を外側にして、対角線で半分に折り三角形にします。', fold: 'valley', geometry: { schemaVersion: 1, coordinateSystem: 'normalized-0-1', paperPolygon: [{x:0.5,y:0.04},{x:0.96,y:0.96},{x:0.04,y:0.96}], creases: [{id:'base',start:{x:0.04,y:0.96},end:{x:0.96,y:0.96},fold:'valley'},{id:'center',start:{x:0.5,y:0.04},end:{x:0.5,y:0.96},fold:'valley'}] } },
+      { title: '耳を折る', instruction: '左右の角を斜め下へ折り、垂れた耳を作ります。左右の幅をそろえます。', fold: 'valley', geometry: { schemaVersion: 1, coordinateSystem: 'normalized-0-1', paperPolygon: [{x:0.5,y:0.04},{x:0.96,y:0.96},{x:0.04,y:0.96}], creases: [{id:'left-ear',start:{x:0.04,y:0.96},end:{x:0.28,y:0.58},fold:'valley'},{id:'right-ear',start:{x:0.96,y:0.96},end:{x:0.72,y:0.58},fold:'valley'}] } },
+      { title: 'あごを作る', instruction: '下の頂点を少し上へ折り、顔の下側を平らにします。', fold: 'mountain', geometry: { schemaVersion: 1, coordinateSystem: 'normalized-0-1', paperPolygon: [{x:0.5,y:0.04},{x:0.96,y:0.96},{x:0.5,y:0.78},{x:0.04,y:0.96}], creases: [{id:'left-ear',start:{x:0.04,y:0.96},end:{x:0.28,y:0.58},fold:'valley'},{id:'right-ear',start:{x:0.96,y:0.96},end:{x:0.72,y:0.58},fold:'valley'},{id:'chin',start:{x:0.04,y:0.78},end:{x:0.96,y:0.78},fold:'mountain'}] } },
+      { title: '顔を仕上げる', instruction: '裏返して目や鼻を描き、耳と輪郭を整えます。', fold: 'mountain', geometry: { schemaVersion: 1, coordinateSystem: 'normalized-0-1', paperPolygon: [{x:0.5,y:0.04},{x:0.96,y:0.96},{x:0.5,y:0.78},{x:0.04,y:0.96}], creases: [{id:'chin',start:{x:0.04,y:0.78},end:{x:0.96,y:0.78},fold:'mountain'}] } }
     ]
   },
   {
@@ -29,10 +29,10 @@ export const classicWorks: OrigamiWork[] = [
     description: 'ぴんと立った耳がかわいい猫の顔。', emoji: '🐱',
     paperSize: '15cm × 15cm', materials: ['正方形の折り紙 1枚', 'ペン（任意）'],
     steps: [
-      { title: '三角形に折る', instruction: '対角線で半分に折り、三角形にします。長い辺を手前に置きます。', fold: 'valley' },
-      { title: '耳を作る', instruction: '左右の角を斜め上へ折り上げ、猫の耳を作ります。', fold: 'valley' },
-      { title: '顔の下を折る', instruction: '下の角を少し上へ折り、顔の輪郭を整えます。', fold: 'mountain' },
-      { title: '表情を描く', instruction: '裏返して目・鼻・ひげを描きます。', fold: 'mountain' }
+      { title: '三角形に折る', instruction: '対角線で半分に折り、三角形にします。長い辺を手前に置きます。', fold: 'valley', geometry: { schemaVersion: 1, coordinateSystem: 'normalized-0-1', paperPolygon: [{x:0.5,y:0.04},{x:0.96,y:0.96},{x:0.04,y:0.96}], creases: [{id:'base',start:{x:0.04,y:0.96},end:{x:0.96,y:0.96},fold:'valley'},{id:'center',start:{x:0.5,y:0.04},end:{x:0.5,y:0.96},fold:'valley'}] } },
+      { title: '耳を作る', instruction: '左右の角を斜め上へ折り上げ、猫の耳を作ります。', fold: 'valley', geometry: { schemaVersion: 1, coordinateSystem: 'normalized-0-1', paperPolygon: [{x:0.5,y:0.04},{x:0.78,y:0.42},{x:0.96,y:0.96},{x:0.04,y:0.96},{x:0.22,y:0.42}], creases: [{id:'left-ear',start:{x:0.04,y:0.96},end:{x:0.22,y:0.42},fold:'valley'},{id:'right-ear',start:{x:0.96,y:0.96},end:{x:0.78,y:0.42},fold:'valley'}] } },
+      { title: '顔の下を折る', instruction: '下の角を少し上へ折り、顔の輪郭を整えます。', fold: 'mountain', geometry: { schemaVersion: 1, coordinateSystem: 'normalized-0-1', paperPolygon: [{x:0.5,y:0.04},{x:0.78,y:0.42},{x:0.96,y:0.78},{x:0.04,y:0.78},{x:0.22,y:0.42}], creases: [{id:'left-ear',start:{x:0.04,y:0.96},end:{x:0.22,y:0.42},fold:'valley'},{id:'right-ear',start:{x:0.96,y:0.96},end:{x:0.78,y:0.42},fold:'valley'},{id:'chin',start:{x:0.04,y:0.78},end:{x:0.96,y:0.78},fold:'mountain'}] } },
+      { title: '表情を描く', instruction: '裏返して目・鼻・ひげを描きます。', fold: 'mountain', geometry: { schemaVersion: 1, coordinateSystem: 'normalized-0-1', paperPolygon: [{x:0.5,y:0.04},{x:0.78,y:0.42},{x:0.96,y:0.78},{x:0.04,y:0.78},{x:0.22,y:0.42}], creases: [{id:'chin',start:{x:0.04,y:0.78},end:{x:0.96,y:0.78},fold:'mountain'}] } }
     ]
   },
   {
