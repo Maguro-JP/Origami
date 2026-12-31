@@ -1,5 +1,4 @@
 import { classicWorks } from '../src/classicWorks';
-import { expandedWorks } from '../src/expandedWorks';
 
 type Point = { x: number; y: number };
 const failures: string[] = [];
@@ -19,7 +18,8 @@ function polygonArea(points: Point[]): number {
   }, 0)) / 2;
 }
 
-const catalogWorks = [...classicWorks, ...expandedWorks];
+// classicWorks already appends expandedWorks at module load time.
+const catalogWorks = classicWorks;
 
 for (const work of catalogWorks) {
   if (!work.steps.length) failures.push(`${work.id}: no folding steps`);
