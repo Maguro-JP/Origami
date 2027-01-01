@@ -1,15 +1,13 @@
-type HealthRequest = { method?: string };
-type HealthResponse = {
+import { aiSettings } from './_ai.js';
+
+type Response = {
   setHeader(name: string, value: string): void;
-  status(code: number): HealthResponse;
+  status(code: number): Response;
   json(body: unknown): unknown;
 };
 
-export default function handler(_req: HealthRequest, res: HealthResponse) {
+/** API が動いているかと、AI を使う設定がそろっているかを返す。 */
+export default function handler(_req: unknown, res: Response) {
   res.setHeader('Cache-Control', 'no-store');
-  return res.status(200).json({
-    ok: true,
-    aiEnabled: Boolean(process.env.OPENAI_API_KEY),
-    runtime: 'vercel-node',
-  });
+  return res.status(200).json({ ok: true, aiEnabled: aiSettings() !== null, runtime: process.env.VERCEL ? 'vercel-node' : 'local' });
 }

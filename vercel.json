@@ -4,8 +4,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/[...path].ts": {
-      "maxDuration": 30
+    "api/generate.ts": {
+      "maxDuration": 60
     }
   }
 }

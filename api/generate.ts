@@ -1,5 +1,7 @@
+import { createHash, timingSafeEqual } from 'node:crypto';
 import OpenAI from 'openai';
 import { z } from 'zod';
+import { aiSettings } from './_ai.js';
 
 type Request = { method?: string; body?: unknown };
 type Response = {
@@ -11,23 +13,28 @@ type Response = {
 const inputSchema = z.object({
   subject: z.string().trim().min(2).max(100),
   level: z.enum(['beginner', 'intermediate', 'advanced']),
-  paperSize: z.string().default('15cm × 15cm'),
+  paperSize: z.string().trim().min(1).max(40).default('15cm × 15cm'),
   paperThicknessMm: z.number().min(0.05).max(0.5).default(0.1),
   constraints: z.string().max(500).optional(),
+  passphrase: z.string().max(200).optional(),
 });
 
+/** これより短い折り線や狭い紙は、図に描けない。 */
+const TOO_SMALL = 0.0001;
+const foldSchema = z.enum(['valley', 'mountain', 'reverse']);
 const pointSchema = z.object({ x: z.number().min(0).max(1), y: z.number().min(0).max(1) });
+const creaseSchema = z.object({
+  id: z.string().trim().min(1).max(40),
+  start: pointSchema,
+  end: pointSchema,
+  fold: foldSchema,
+  angleDeg: z.number().min(-180).max(180).optional(),
+}).refine(({ start, end }) => Math.hypot(start.x - end.x, start.y - end.y) >= TOO_SMALL, '折り線の両端が同じ点');
 const geometrySchema = z.object({
   schemaVersion: z.literal(1),
   coordinateSystem: z.literal('normalized-0-1'),
-  paperPolygon: z.array(pointSchema).min(3).max(20),
-  creases: z.array(z.object({
-    id: z.string().min(1).max(40),
-    start: pointSchema,
-    end: pointSchema,
-    fold: z.enum(['valley', 'mountain', 'reverse']),
-    angleDeg: z.number().min(-180).max(180).optional(),
-  })).min(1).max(40),
+  paperPolygon: z.array(pointSchema).min(3).max(20).refine(points => twiceArea(points) >= TOO_SMALL, '紙に広さが無い'),
+  creases: z.array(creaseSchema).min(1).max(40),
 });
 const workSchema = z.object({
   title: z.string().trim().min(1).max(80),
@@ -39,10 +46,18 @@ const workSchema = z.object({
   steps: z.array(z.object({
     title: z.string().trim().min(1).max(80),
     instruction: z.string().trim().min(1).max(500),
-    fold: z.enum(['valley', 'mountain', 'reverse']),
+    fold: foldSchema,
     geometry: geometrySchema.optional(),
   })).min(2).max(30),
 });
+
+/** 多角形の面積の2倍。 */
+function twiceArea(points: { x: number; y: number }[]) {
+  return Math.abs(points.reduce((sum, a, i) => {
+    const b = points[(i + 1) % points.length];
+    return sum + a.x * b.y - b.x * a.y;
+  }, 0));
+}
 
 function demo(subject: string, level: string, paperSize: string, paperThicknessMm: number) {
   return {
@@ -61,26 +76,44 @@ function demo(subject: string, level: string, paperSize: string, paperThicknessM
   };
 }
 
+/** 公開先では、壊れた JSON が届くと、body を読んだ所で例外になる。 */
+function readBody(req: Request) {
+  try { return req.body; } catch { return undefined; }
+}
+
+/** 2つの文字列が同じか。どこまで合っていたかを、かかった時間から読み取られないように比べる。 */
+function isSame(a: string, b: string) {
+  const digest = (text: string) => createHash('sha256').update(text).digest();
+  return timingSafeEqual(digest(a), digest(b));
+}
+
+/** 折り方の案を作る。公開先でも手元でも、この関数が動く。 */
 export default async function handler(req: Request, res: Response) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
 
-  const parsed = inputSchema.safeParse(req.body);
+  const parsed = inputSchema.safeParse(readBody(req));
   if (!parsed.success) return res.status(400).json({ error: '入力内容を確認してください。' });
   const input = parsed.data;
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey) {
+
+  const ai = aiSettings();
+  if (!ai) {
     return res.status(200).json({
       ...demo(input.subject, input.level, input.paperSize, input.paperThicknessMm),
       mode: 'demo',
-      notice: 'APIキー未設定のためデモ用の構成案です。',
+      notice: 'AI の設定がそろっていないため、決まった見本を表示しています。',
     });
   }
+  if (!isSame(input.passphrase ?? '', ai.passphrase)) return res.status(401).json({ error: '合言葉が違います。' });
 
   try {
-    const client = new OpenAI({ apiKey });
+    // 待つ時間は、vercel.json の maxDuration より短くする。長いと、失敗の知らせを返す前に止められる。
+    // 自動ではやり直さない。時間切れになった分にも料金がかかるため。
+    const client = new OpenAI({ apiKey: ai.apiKey, timeout: 50_000, maxRetries: 0 });
     const completion = await client.chat.completions.create({
-      model: process.env.OPENAI_MODEL ?? 'gpt-4o-mini',
+      model: ai.model,
+      // 1回にかかる料金の上限になる。30工程の案でも収まる長さにする。
+      max_completion_tokens: 16_000,
       response_format: { type: 'json_object' },
       messages: [
         {

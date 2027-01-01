@@ -6,6 +6,7 @@ import { catalog, modelOf } from '../src/catalog';
 import AiWorkPage from '../src/components/AiWorkPage';
 import Library from '../src/components/Library';
 import SaveButton from '../src/components/SaveButton';
+import Studio from '../src/components/Studio';
 import WorkPage from '../src/components/WorkPage';
 import type { OrigamiWork } from '../src/origamiTypes';
 import { NO_FILTER } from '../src/search';
@@ -63,6 +64,12 @@ test('AIの作品には、折れるか確かめていないことを示す', () 
   const html = render(<AiWorkPage work={aiWork} saved={false} onToggleSaved={nothing}/>);
   assert.match(html, /折れるかどうかは確かめていません/);
   assert.match(html, /図はありません/);
+});
+
+test('AIに案を作らせる画面では、合言葉を伏せ字で受け取り、未検証だと断る', () => {
+  const html = render(<Studio onCreate={nothing}/>);
+  assert.match(html, /合言葉<input type="password"/);
+  assert.match(html, /未検証の構成案です/);
 });
 
 test('座標の欠けたAIの作品でも、文は表示できる', () => {

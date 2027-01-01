@@ -31,6 +31,7 @@ export default function Studio({ onCreate }: { onCreate: (work: OrigamiWork) => 
   const [paperSize, setPaperSize] = useState(PAPERS[0]);
   const [paperThicknessMm, setThickness] = useState(0.1);
   const [constraints, setConstraints] = useState('');
+  const [passphrase, setPassphrase] = useState('');
   const [generated, setGenerated] = useState<OrigamiWork | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -41,7 +42,7 @@ export default function Studio({ onCreate }: { onCreate: (work: OrigamiWork) => 
     setLoading(true); setError(''); setGenerated(null);
     try {
       const response = await fetch('/api/generate', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subject, level, paperSize, paperThicknessMm, constraints }),
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ subject, level, paperSize, paperThicknessMm, constraints, passphrase }),
       });
       const data = await response.json() as GenerateResponse;
       if (!response.ok) throw new Error(data.error ?? '生成に失敗しました');
@@ -72,6 +73,7 @@ export default function Studio({ onCreate }: { onCreate: (work: OrigamiWork) => 
         <label>紙の大きさ<select value={paperSize} onChange={event => setPaperSize(event.target.value)}>{PAPERS.map(size => <option key={size}>{size}</option>)}</select></label>
         <label>紙の厚さ<select value={paperThicknessMm} onChange={event => setThickness(Number(event.target.value))}>{THICKNESSES.map(([value, name]) => <option key={value} value={value}>{name}</option>)}</select></label>
         <label>追加のリクエスト（任意）<input value={constraints} onChange={event => setConstraints(event.target.value)} placeholder="ハサミを使わない、1枚だけで作る"/></label>
+        <label>合言葉<input type="password" value={passphrase} onChange={event => setPassphrase(event.target.value)} autoComplete="off"/></label>
         <button type="submit" className="button primary" disabled={loading}><Sparkles/>{loading ? '折り方を考えています' : '折り方を生成する'}</button>
         {error && <p className="notice" role="alert">{error}</p>}
       </form>
