@@ -3,3 +3,6 @@ dist/
 .env
 *.log
 .DS_Store
+*.tsbuildinfo
+# 試行錯誤の記録。公開する記録は docs/decisions.md に書く。
+.worklog/
