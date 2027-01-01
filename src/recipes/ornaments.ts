@@ -238,7 +238,7 @@ export function ninjaStar() {
   const second = [...first].reverse().map(f => ({ ...f, sheet: 1, tag: `second-${f.tag}`, paper: f.paper.map(p => apply(flipX, p)),
     matrix: compose(rotation(90), compose(f.matrix, flipX)), creases: [] }));
   m.step('2枚を重ねる', '2枚目を裏返して直角の向きに置き、その上に1枚目を重ねます。中心どうしを合わせ、十字に重ねます。', () => { m.stack = [...second, ...first]; });
-  m.step('手前に折って差し込む', '下になった2枚目の左右の先を手前へ折ります。先は、1枚目の中央にある三角のすき間に差し込みます。', () => {
+  m.step('手前に折って差し込む', '下になった2枚目の左右の先を、縦の黒い線に沿って手前へ折ります。先は、1枚目の中央にある三角のすき間に差し込みます。', () => {
     for (const [x, name] of [[12.5, 'left'], [-12.5, 'right']] as const) {
       m.fold([x, -40], [x, 40], [3 * x, 0], { tags: [`second-${name}`], retag: `${name}Tip`, arrow: false });
       m.arrow([3 * x, 0], [-0.7 * x, 0], 'insert');
