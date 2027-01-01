@@ -75,12 +75,12 @@ export const classicWorks: CatalogWork[] = [
     paperSize: '15cm × 15cm', materials: ['正方形の折り紙 1枚'], colors: ['#e0405a'], recipe: heart,
   },
   {
-    id: 'masu-box', title: 'ます箱', reading: 'ますばこ', category: '飾り', difficulty: '初級', time: '8分',
+    id: 'masu-box', title: 'ます箱', reading: 'ますばこ はこ', category: '飾り', difficulty: '初級', time: '8分',
     description: '小物を入れられる、実用的な四角い箱。',
     paperSize: '20cm × 20cm', materials: ['正方形の折り紙 1枚'], colors: ['#4678b4'], recipe: masuBox,
   },
   {
-    id: 'fortune-teller', title: 'パクパク（四角いくじ）', category: '飾り', difficulty: '初級', time: '6分',
+    id: 'fortune-teller', title: 'パクパク（四角いくじ）', reading: 'しかくいくじ', category: '飾り', difficulty: '初級', time: '6分',
     description: '指を入れて動かせる、昔ながらの遊び。',
     paperSize: '15cm × 15cm', materials: ['正方形の折り紙 1枚', 'ペン（くじを書く場合）'], colors: ['#35a08f'], recipe: fortuneTeller,
   },
@@ -95,7 +95,7 @@ export const classicWorks: CatalogWork[] = [
     paperSize: 'A4用紙', materials: ['A4などの長方形の紙 1枚'], colors: ['#5aa7dd'], recipe: paperAirplane,
   },
   {
-    id: 'waterbomb', title: '風船（ふうせん）', category: '飾り', difficulty: '初級', time: '7分',
+    id: 'waterbomb', title: '風船（ふうせん）', reading: 'かみふうせん', category: '飾り', difficulty: '初級', time: '7分',
     description: '息を吹き込むと立体になる、昔ながらの紙風船。',
     paperSize: '15cm × 15cm', materials: ['正方形の折り紙 1枚'], colors: ['#ee6b43'], recipe: waterbomb,
   },
@@ -110,7 +110,7 @@ export const classicWorks: CatalogWork[] = [
     paperSize: '15cm × 15cm', materials: ['正方形の紙 1枚', 'のりまたはシール'], colors: ['#e0907c'], recipe: envelope,
   },
   {
-    id: 'corner-bookmark', title: '三角しおり', category: '実用品', difficulty: '初級', time: '3分',
+    id: 'corner-bookmark', title: '三角しおり', reading: 'さんかくしおり', category: '実用品', difficulty: '初級', time: '3分',
     description: '本のページの角にかぶせるシンプルなしおり。',
     paperSize: '7.5cm × 7.5cm', materials: ['正方形の紙 1枚'], colors: ['#5a9e6f'], recipe: cornerBookmark,
   },

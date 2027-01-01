@@ -181,7 +181,7 @@ export function raisedWings(stack: Stack, root: Vec, edge: Vec, t = 1): Drawing 
       return [x - reach * nx * (1 - cos(angle)), y - reach * ny * (1 - cos(angle)), reach * sin(angle)];
     });
   };
-  const body = [-1, 1].map(side => limit([side * root[0], root[1]], [side * edge[0], edge[1]], [0, -40]));
+  const body = [-1, 1].map(side => limit([side * root[0], root[1]], [side * edge[0], edge[1]], [0, -40], true));
   const spine: Edge3 = [[0, edge[1] + 2, 0.1], [0, root[1] - 8, 0.1]];
   return project([lift(stack, body, ([x, y]) => [x, y, 0]), wing(-1), wing(1), ...(t > 0 ? [lines([], [spine])] : [])],
     { azimuth: 0, elevation: 90 - 32 * t, shading: t });
@@ -243,14 +243,17 @@ export function fortuneTeller(): Drawing {
 export function paperBoat(): Drawing {
   const side = (s: number): Panel[] => {
     const [left, right, rim, footL, footR]: Vec3[] = [[-50, 0, 13], [50, 0, 13], [0, s * 15, 0], [-25, s * 7, -17], [25, s * 7, -17]];
-    const at = (order: number, points: Vec3[]): Panel => ({ ...plate(points, { front: s > 0 }), order });
+    // 船体は、帽子のふちを折り返した部分が内側に来るため、内も外も色の面になる。
+    const at = (order: number, points: Vec3[]): Panel => ({ ...plate(points, { both: true }), order });
     return [at(s * 10, [left, rim, footL]), at(s * 10 + 0.1, [rim, right, footR]), at(s * 10 + 0.2, [rim, footR, footL])];
   };
   const [apex, l, r]: Vec3[] = [[0, 0, 40], [-25, 0, -3], [25, 0, -3]];
-  const sail = (s: number): Panel[] => {
+  // 帆は帽子の頂点。白い面の両すそに、折り返したふちの色が残る。
+  const sail = (s: number): Panel[] => [l, r].map((foot, i) => {
     const front: Vec3 = [0, s * 11, -6];
-    return [{ ...plate([apex, front, l], { front: false, back: false }), order: s }, { ...plate([apex, front, r], { front: false, back: false }), order: s + 0.1 }];
-  };
+    const [upper, inner] = [mix(apex, foot, 0.586), mix(foot, front, 0.828)];
+    return { order: s + i / 10, faces: [{ points: [apex, front, inner, upper], front: false, back: false }, { points: [upper, inner, foot], front: true, back: true }] };
+  });
   return project([...side(-1), ...sail(-1), ...sail(1), ...side(1)], { azimuth: 17, elevation: 21 });
 }
 

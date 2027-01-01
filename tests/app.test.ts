@@ -32,6 +32,7 @@ test('漢字の題名を、読みがなでも探せる', () => {
   assert.ok(titles({ query: 'つる' }).includes('伝統的な鶴'));
   assert.ok(titles({ query: 'かぶと' }).includes('かぶれる兜'));
   assert.ok(titles({ query: 'さくら' }).includes('桜の花'));
+  assert.ok(titles({ query: 'はこ' }).includes('ます箱'));
 });
 
 test('文字の種類の違いを気にせず探せる', () => {
@@ -51,13 +52,15 @@ test('分類と、保存した作品でしぼり込める', () => {
   assert.deepEqual(titles({ onlySaved: true, category: '植物' }, ['fox']), []);
 });
 
+/** 公開済みの保存先の名前。変えると、利用者のブラウザーに残っている作品が読めなくなる。 */
 function withStorage(value: string | null, action: () => void) {
-  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: () => value } });
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (key: string) => key === 'origami:works' ? value : null } });
   try { action(); } finally { Reflect.deleteProperty(globalThis, 'localStorage'); }
 }
 
 test('ブラウザーに残っている内容が壊れていても、読める作品だけを返す', () => {
   const work = { id: 'ai-1', title: '試作', materials: [], steps: [{ title: '折る', instruction: '半分に折ります。', fold: 'valley' }] };
   for (const broken of [null, '', '{', '"文字"', '{"a":1}', '[1,null,{"id":"x"}]']) withStorage(broken, () => assert.deepEqual(readAiWorks(), []));
-  withStorage(JSON.stringify([null, work, { ...work, steps: [null] }]), () => assert.deepEqual(readAiWorks(), [work]));
+  const unreadable = [null, { ...work, steps: [null] }, { ...work, description: { text: '説明' } }, { ...work, materials: [{}] }];
+  withStorage(JSON.stringify([...unreadable, work]), () => assert.deepEqual(readAiWorks(), [work]));
 });

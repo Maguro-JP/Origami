@@ -28,7 +28,7 @@ h3 { font-weight: 700; line-height: 1.5; }
 a { color: inherit; }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; background: none; border: 0; padding: 0; }
-button:disabled { cursor: default; opacity: .38; }
+button:is(:disabled, [aria-disabled]) { cursor: default; opacity: .38; }
 svg.lucide { width: 20px; height: 20px; flex: none; }
 :focus-visible { outline: 3px solid #0f5fa6; outline-offset: 3px; border-radius: 2px; }
 .wrap { width: min(1160px, 100% - 48px); margin-inline: auto; }
@@ -40,7 +40,7 @@ svg.lucide { width: 20px; height: 20px; flex: none; }
   display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 10px 22px;
   border: 1.5px solid currentColor; border-radius: 3px; background: transparent; font-weight: 700; line-height: 1.4; text-decoration: none; transition: background .15s, color .15s;
 }
-.button:not(:disabled):hover { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.button:not(:disabled, [aria-disabled]):hover { background: var(--ink); border-color: var(--ink); color: var(--white); }
 .button.primary { background: var(--shu); border-color: var(--shu); color: var(--white); }
 .button.primary:not(:disabled):hover { background: var(--shu-deep); border-color: var(--shu-deep); }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -144,11 +144,12 @@ svg.lucide { width: 20px; height: 20px; flex: none; }
 .guide-body { display: grid; grid-template: 1fr auto / minmax(0, 1.12fr) minmax(0, 1fr); gap: 20px 48px; margin-top: 14px; }
 .stage { grid-row: span 2; background: var(--white); border: 1px solid var(--line); border-radius: 3px; }
 /* 図・説明・ボタンが、1つの画面に収まる高さにする。 */
-.stage > .paper { padding: 34px; max-height: max(340px, 100svh - 270px); }
-.legend { display: flex; flex-wrap: wrap; gap: 4px 20px; padding: 0 22px 14px; font-size: 14px; }
+.stage > .paper { padding: 34px; max-height: max(260px, 100svh - 300px); }
+/* 記号が2行になっても、下のボタンの位置が動かない高さをとる。 */
+.legend { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 4px 20px; min-height: 69px; padding: 0 22px 14px; font-size: 14px; }
 .legend li { display: flex; align-items: center; gap: 8px; }
 .legend svg { width: 34px; height: 10px; flex: none; }
-.stage-controls { display: flex; align-items: center; gap: 18px; padding: 12px 22px; border-top: 1px solid var(--line); }
+.stage-controls { display: flex; align-items: center; gap: 18px; min-height: 71px; padding: 12px 22px; border-top: 1px solid var(--line); }
 .play { display: inline-flex; align-items: center; gap: 8px; min-width: 132px; min-height: 46px; font-weight: 700; }
 .play svg { padding: 11px; width: 42px !important; height: 42px !important; border-radius: 50%; background: var(--ink); color: var(--white); }
 .play:hover svg { background: var(--shu); }
@@ -230,9 +231,11 @@ input[type='range']::-moz-range-thumb { width: 18px; height: 18px; border: 3px s
   .guide-count b { font-size: 20px; }
   .track { gap: 3px; }
   .guide-body { display: flex; flex-direction: column; margin-top: 2px; gap: 18px; }
-  .stage > .paper { padding: 5%; max-height: none; }
-  .stage-controls { padding: 6px 14px; gap: 12px; }
-  .legend { padding: 0 14px 10px; gap: 2px 14px; font-size: 13px; }
+  /* 横向きの画面でも、図の全体が見える高さに抑える。 */
+  .stage > .paper { padding: 5%; max-height: max(220px, 100svh - 150px); }
+  .stage-controls { min-height: 59px; padding: 6px 14px; gap: 12px; }
+  .legend { min-height: 0; padding: 0 14px 10px; gap: 2px 14px; font-size: 13px; }
+  .legend:empty { display: none; }
   .guide-text h3 + p { margin-top: 6px; font-size: 17px; line-height: 1.85; }
   .after .paper { width: 128px; padding: 10px; }
   .guide { padding-bottom: 0; }

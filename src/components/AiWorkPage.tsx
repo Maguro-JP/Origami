@@ -1,5 +1,5 @@
 import { ArrowLeft } from 'lucide-react';
-import type { OrigamiWork, StepGeometry } from '../origamiTypes';
+import type { OrigamiWork, Point2D, StepGeometry } from '../origamiTypes';
 import { LIBRARY } from '../route';
 import { MARK_COLORS } from './PaperDrawing';
 import SaveButton from './SaveButton';
@@ -16,8 +16,10 @@ function GeometryDiagram({ geometry, label }: { geometry: StepGeometry; label: s
   </svg>;
 }
 
+const isPoint = (point?: Point2D | null) => Number.isFinite(point?.x) && Number.isFinite(point?.y);
 /** 図の座標が欠けている工程は、文だけを出す。 */
-const canDraw = (geometry?: StepGeometry | null): geometry is StepGeometry => Array.isArray(geometry?.paperPolygon) && Array.isArray(geometry?.creases);
+const canDraw = (geometry?: StepGeometry | null): geometry is StepGeometry => Array.isArray(geometry?.paperPolygon) && geometry.paperPolygon.every(isPoint)
+  && Array.isArray(geometry.creases) && geometry.creases.every(crease => isPoint(crease?.start) && isPoint(crease?.end));
 
 type Props = { work: OrigamiWork; saved: boolean; onToggleSaved: () => void };
 

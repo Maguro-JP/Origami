@@ -13,8 +13,8 @@ export function boat() {
   m.step('半分に折る', '長方形の紙を、色の面を上にして縦に置きます。上の辺を下の辺に重ねて半分に折ります。折った辺が上に来ます。', () => {
     m.bring([0, -halfHeight], [0, halfHeight], { retag: 'f' });
   });
-  m.step('角を中央へ折る', '縦の中心線の目印をつけ、上の左右の角を中心線に合わせて三角に折ります。下に帯が残ります。', () => {
-    m.crease(...AXIS, undefined, false);
+  m.step('縦の中心線に折り筋をつける', '左右の辺を重ねて半分に折り、開きます。', () => m.crease(() => m.fold(...AXIS, [-brim, 20])));
+  m.step('角を中央へ折る', '上の左右の角を、中心線に合わせて三角に折ります。下に帯が残ります。', () => {
     for (const side of [-1, 1]) m.fold(O, [side * brim, brim], [side * brim, 0], { retag: 'f' });
   });
   m.step('帯を折り上げる', '下に残った帯の手前の1枚を折り上げます。裏側の1枚も、裏へ折り上げます。帽子の形になります。', () => {
@@ -23,21 +23,21 @@ export function boat() {
     m.note('repeat', '裏側も同じ');
   });
   m.step('開いて四角につぶす', '下から指を入れて大きく開き、左右の端を合わせるように平らにつぶします。帯の角は、片方をもう片方の下に差し込みます。', () => {
-    m.arrow([-32, 32], [-3, 44], 'push'); m.arrow([32, 32], [3, 44], 'push');
+    m.arrow([-32, 32], [-3, 44]); m.arrow([32, 32], [3, 44]);
     reopen(m, ['f', 'fBrim'], ['fBrim'], ['bBrim']);
-  }, 'reverse');
+  });
   m.step('下の角を折り上げる', '手前の1枚の下の角を、上の角に合わせて折り上げます。裏側の1枚も、裏へ折り上げます。', () => {
     m.fold([-25, 25], [25, 25], [0, 50], { tags: ['f'] });
     m.fold([-25, 25], [25, 25], [0, 50], { tags: ['b'], place: 'back', quiet: true });
     m.note('repeat', '裏側も同じ');
   });
   m.step('もう一度開いてつぶす', '下からもう一度大きく開き、左右の端を合わせるように平らにつぶします。', () => {
-    m.arrow([-22, 23], [-3, 32], 'push'); m.arrow([22, 23], [3, 32], 'push');
+    m.arrow([-22, 23], [-3, 32]); m.arrow([22, 23], [3, 32]);
     reopen(m, ['f']);
-  }, 'reverse');
+  });
   m.step('左右に引いて船にする', '上の角にある左右2枚の先をつまみ、ゆっくり外へ引き下ろします。底を広げると、立つ船になります。', () => {
     m.arrow([-2, 3], [-34, 14]); m.arrow([2, 3], [34, 14]);
-  }, 'reverse');
+  });
   return m.sketch(paperBoat());
 }
 
@@ -45,7 +45,7 @@ export function paperAirplane() {
   const [w, h] = [35.36, 50];
   const nose: Vec = [0, -h];
   const m = new Model(newSheet(rectangle(2 * w, 2 * h)));
-  m.step('縦半分に折り筋をつける', '長方形の紙を縦に置き、長い辺どうしを合わせて折り、開きます。', () => m.crease([0, -h], [0, h]));
+  m.step('縦半分に折り筋をつける', '長方形の紙を、白い面を上にして縦に置きます（両面とも白い紙なら、どちらが上でもかまいません）。長い辺どうしを合わせて折り、開きます。', () => m.crease(() => m.fold([0, -h], [0, h], [-w, 0])));
   m.step('先端を折る', '上の左右の角を、中心線に合わせて三角に折ります。', () => {
     for (const side of [-1, 1]) m.fold(nose, [side * w, w - h], [side * w, -h]);
   });
@@ -78,35 +78,34 @@ export function sailboat() {
     m.fold([-10, deck], [10, deck], [0, -H], { tags: ['F'], place: { after: ['B', 'Lb', 'Rb', 'Lf', 'Rf'] }, retag: 'hullInside' });
     m.fold([-10, deck], [10, deck], [0, -H], { tags: ['B'], place: { after: ['B'] }, quiet: true });
     m.note('repeat', '裏側も同じ');
-  }, 'mountain');
+  });
   // 船体のふちちょうどで折り下げると、段の部分が船体の中にぴったり隠れる。
   const reef = -28;
-  m.step('左の帆を下げる', '左の帆だけを、船体のふちに沿って手前へ折り下げます。', () => {
-    m.fold([-40, deck], [0, deck], [-1, -H], { tags: ['Rf', 'Rb'], place: { after: ['Rf', 'Lf'] }, retag: 'reef' });
+  m.step('左の帆を低くする', '左の帆だけを、船体のふちに沿って手前へ折り下げ、ふちより少し下の線で折り返します。段になった部分を船体の中に入れると、低い帆になります。', () => {
+    m.fold([-40, deck], [0, deck], [-1, -H], { tags: ['Rf', 'Rb'], place: { after: ['Rf', 'Lf'] }, retag: 'reef', arrow: 'fold' });
+    m.pause();
+    m.fold([-40, reef], [0, reef], [-1, 0], { tags: ['reef'], place: { after: ['reef'] }, arrow: false });
   });
-  m.step('帆の先を折り上げる', '折り下げた帆を、ふちより少し下でもう一度折り上げます。段になった部分は船体の中に隠し、低い帆にします。', () => {
-    m.fold([-40, reef], [0, reef], [-1, 0], { tags: ['reef'], place: { after: ['reef'] } });
-  });
-  m.step('底を折って立たせる', '船体の下の角を後ろへ折ります。折った部分を少し起こすと、台になって立ちます。', () => m.fold([-20, -10], [20, -10], O, { place: 'back' }), 'mountain');
+  m.step('底を折って立たせる', '船体の下の角を後ろへ折ります。折った部分を少し起こすと、台になって立ちます。', () => m.fold([-20, -10], [20, -10], O, { place: 'back' }));
   return m;
 }
 
 export function simpleHouse() {
   const m = new Model(newSheet(square));
   m.step('半分に折る', '白い面を上にして置き、上の辺を下の辺に重ねて半分に折ります。折った辺が上に来ます。', () => m.bring([0, -50], [0, 50], { retag: 'top' }));
-  m.step('左右を中央へ折る', '左右の辺を、縦の中心線に合わせて折ります。', () => {
+  m.step('縦の中心に折り筋をつける', '左右の辺を重ねて半分に折り、開きます。', () => m.crease(() => m.fold([0, 0], [0, 50], [-50, 25])));
+  m.step('左右を中央へ折る', '左右の辺を、中心の折り筋に合わせて折ります。', () => {
     for (const side of [-1, 1]) m.fold([side * 25, 0], [side * 25, 50], [side * 50, 25], { retag: tag => `${tag || 'base'}${side}` });
   });
   m.step('角を開いて屋根を作る', '折った部分のいちばん手前の1枚を外へ開き、上の角を三角につぶします。左右とも同じように折ると、屋根が2つできます。', () => {
     for (const side of [-1, 1]) {
       const ridge: Vec = [side * 25, 0];
-      m.mark({ type: 'line', kind: 'valley', points: [ridge, [0, 25]] });
       m.fold(ridge, [side * 25, 50], [0, 25], { tags: [`base${side}`], quiet: true });
       m.fold(ridge, [side * 50, 25], [side * 50, 0], { tags: [`base${side}`], quiet: true });
       m.fold(ridge, [0, 25], O, { tags: [`top${side}`], quiet: true });
       m.arrow([side * 1.5, 40], [side * 46, 40]);
     }
-  }, 'reverse');
+  });
   m.step('窓とドアを描く', '白い壁に窓とドアを描けば完成です。', () => m.note('draw', '窓とドアを描く'));
   const box = (x: number, y: number, w: number, h: number, fill: string): Mark => ({ type: 'shape', closed: true, fill, points: [[x, y], [x + w, y], [x + w, y + h], [x, y + h]] });
   const line = (...points: Vec[]): Mark => ({ type: 'shape', points, fill: '#30352b' });

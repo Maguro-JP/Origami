@@ -1,4 +1,4 @@
-import { addCrease, compose, reflection, rotation, transformStack, translation, trim } from '../folding/engine';
+import { compose, reflection, rotation, transformStack, translation, trim } from '../folding/engine';
 import type { PaperFacet, Vec } from '../folding/engine';
 import { diamond, H, Model, newSheet, square } from '../folding/model';
 import { AXIS, balloonBaseSteps, FLAP, O, squareBaseSteps } from './bases';
@@ -10,21 +10,22 @@ export function tulip() {
   // 花は、葉（15cm）よりひと回り小さい 11.8cm の紙で折る。
   const s = 11.8 / 15;
   const m = new Model(newSheet(diamond.map(([x, y]): Vec => [x * s, y * s])));
-  m.step('花を三角に折る', '花の色の紙を、白い面を上にして置きます。下の角を上の角に重ねて折ります。', () => m.bring([0, H * s], [0, -H * s]));
+  m.step('花を三角に折る', '花の色の紙を、白い面を上にして、角が上下左右を向くように置きます。下の角を上の角に重ねて折ります。', () => m.bring([0, H * s], [0, -H * s]));
   m.step('花びらを折る', '左右の角を、中央の角の両わきに来るように斜め上へ折ります。先が3つ並べば花は完成です。', () => {
     for (const side of [-1, 1]) m.fold([side * 10 * s, 0], [side * 40 * s, -22.6 * s], [side * H * s, 0]);
   });
   const flower = m.stack;
   m.stack = newSheet(diamond, 1);
-  m.step('葉の紙を細く折る', '緑の紙を、白い面を上にして置きます。縦の折り筋をつけてから、下の左右の辺を中心線に合わせて折ります。', () => {
-    m.crease([0, -H], [0, H], undefined, false);
+  m.step('葉の紙に折り筋をつける', '緑の紙を、白い面を上にして、角が上下左右を向くように置きます。縦の対角線で半分に折って開きます。',
+    () => m.crease(() => m.fold([0, -H], [0, H], [-H, 0])));
+  m.step('葉の紙を細く折る', '下の左右の辺を、中心の折り筋に合わせて折ります。', () => {
     for (const side of [-1, 1]) m.fold([0, H], [side * 100 * Math.tan(Math.PI / 8), H - 100], [side * 50, 0]);
   });
   m.step('さらに細く折る', '左右の辺を、もう一度中心線に合わせて折ります。細い方が茎になります。', () => {
     for (const side of [-1, 1]) m.fold([0, H], [side * 140 * Math.tan(Math.PI / 16), H - 140], [side * 29, -29]);
   });
   m.step('茎を折り上げる', '下の細い角を、上の角より高く出るように折り上げます。', () => m.fold([-40, -14], [40, -14], [0, H]));
-  m.step('葉を半分に折る', '縦の中心線で、後ろへ半分に折ります。', () => m.fold([0, -100], [0, 0], [30, -40], { place: 'back' }), 'mountain');
+  m.step('葉を半分に折る', '縦の中心線で、後ろへ半分に折ります。', () => m.fold([0, -100], [0, 0], [30, -40], { place: 'back' }));
   m.step('花と茎を組み合わせる', '茎の先を花の後ろに当て、のりかテープで留めれば完成です。', () => {
     m.stack = [...transformStack(m.stack, translation(2, 72)), ...flower];
   });
@@ -98,21 +99,26 @@ function curlPetals(m: Model, front: number, droop: number) {
   m.fold([-20, 45], [20, 45], tip, { tags: wedges(front + 7, front + 8), place: 'back', quiet: true });
   const half = droop / 2 * Math.PI / 180;
   const target = (side: number): Vec => [side * 40 * Math.sin(half), 42 + 40 * Math.cos(half)];
-  m.fold([0, 42], target(1), tip, { tags: wedges(front + 3, front + 4), place: { after: wedges(front + 4, front + 5), inside: true } });
-  m.fold([0, 42], target(-1), tip, { tags: wedges(front - 4, front - 5), place: { after: wedges(front - 5, front - 6), inside: true } });
+  m.fold([0, 42], target(1), tip, { tags: wedges(front + 3, front + 4), place: { after: wedges(front + 4, front + 5), inside: true }, arrow: 'fold' });
+  m.fold([0, 42], target(-1), tip, { tags: wedges(front - 4, front - 5), place: { after: wedges(front - 5, front - 6), inside: true }, arrow: 'fold' });
 }
 
 /** ひだをつぶした後の、百合とあやめに共通の工程。rawEdge は、切り口が見えている面の境目。 */
 function finishFlower(m: Model, rawEdge: number, droop: number) {
   const y = H / 2;
   const x = y * Math.tan(Math.PI / 8);
-  m.step('ふちを持ち上げる', '下の左右の辺を中心線に合わせて折り筋をつけます。手前のふちを持ち上げ、折り筋どおりに左右を閉じて細長くします。4面とも同じように折ります。', () => {
-    m.mark({ type: 'line', kind: 'valley', points: [[-x, y], [x, y]] }, { type: 'line', kind: 'valley', points: [[-x, y], [0, H], [x, y]] });
+  m.step('下の辺に折り筋をつける', '手前の1枚の左右の下の辺を、中心線に合わせて折って開きます。ひだをめくりながら、4面とも同じように折り筋をつけます。', () => {
+    m.crease(() => {
+      m.fold([0, H], [-x, y], [-20, 50], { tags: [wedge(rawEdge - 1), wedge(rawEdge - 2)] });
+      m.fold([0, H], [x, y], [20, 50], { tags: [wedge(rawEdge), wedge(rawEdge + 1)] });
+    });
+    m.note('repeat', '4面とも同じ');
+  });
+  m.step('ふちを持ち上げる', '手前のふちを持ち上げ、折り筋どおりに左右を閉じて細長くします。4面とも同じように折ります。', () => {
     m.arrow([0, 50], [0, 2 * y - 50]); m.note('repeat', '4面とも同じ');
     raiseEdge(m, rawEdge, 'front'); raiseEdge(m, rawEdge + 8, 'back');
-    m.pause(); turnPages(m, rawEdge, 4);
-    m.pause(); raiseEdge(m, rawEdge + 4, 'front'); raiseEdge(m, rawEdge + 12, 'back');
-  }, 'reverse');
+    m.repeat(() => { turnPages(m, rawEdge, 4); m.pause(); raiseEdge(m, rawEdge + 4, 'front'); raiseEdge(m, rawEdge + 12, 'back'); });
+  });
   const smooth = rawEdge + 6;
   m.step('なめらかな面を出す', '本のページをめくるように、手前の1枚を左へ、裏側の1枚を右へ送ります。小さな三角が隠れ、なめらかな面が出ます。', () => {
     m.arrow([13, 36], [-13, 36]); m.arrow([-13, 40], [13, 40], 'behind');
@@ -120,20 +126,18 @@ function finishFlower(m: Model, rawEdge: number, droop: number) {
   });
   m.step('茎を細くする', '上の閉じた角から出る左右の辺を、中心線に合わせて折ります。ひだをめくりながら、4面とも同じように折ります。', () => {
     narrowStem(m, smooth, false);
-    m.pause(); turnPages(m, smooth, 4);
-    m.pause(); narrowStem(m, smooth + 4, true);
+    m.repeat(() => { turnPages(m, smooth, 4); m.pause(); narrowStem(m, smooth + 4, true); });
     m.note('repeat', '4面とも同じ');
   });
-  m.step('花びらを反らせる', '開く側の先を、4枚とも外側へ折り返します。鉛筆などに巻きつけると、丸く仕上がります。', () => curlPetals(m, smooth + 4, droop));
+  m.step('花びらを反らせる', '開く側の先を、4枚とも外側へ折り返します。手前は手前へ、奥は向こう側へ、左右は左右へ反らせます。鉛筆などに巻きつけると、丸く仕上がります。', () => curlPetals(m, smooth + 4, droop));
   m.step('上下を逆にして完成', '花びらが上になるように向きを変え、形を整えます。', () => m.rotate(180));
 }
 
 function squashStep(m: Model, paper: Vec[], corner: Vec) {
   m.step('ひだを開いてつぶす', '左右に出ているひだを1枚ずつ立て、中に指を入れて開き、上から押しつぶします。4枚とも同じように折ります。', () => {
-    m.mark({ type: 'line', kind: 'valley', points: [O, [-20.7, 50]] }, { type: 'line', kind: 'valley', points: [O, [20.7, 50]] });
-    m.arrow(corner, [2, 46]); m.note('repeat', '4か所とも同じ');
+    m.arrow(corner, [0, Math.hypot(...corner)]); m.note('repeat', '4か所とも同じ');
     squashFlaps(m, paper);
-  }, 'reverse');
+  });
 }
 
 export function lily() {
@@ -175,11 +179,11 @@ export function tulipBloom() {
     m.bring([25, 25], [-5, 25], { tags: FLAP.backLeft, place: 'back', quiet: true });
     m.bring([-25, 25], [5, 25], { tags: FLAP.frontLeft, place: 'back', quiet: true });
     m.note('repeat', '裏側も同じ');
-  }, 'reverse');
+  });
   m.step('ふくらませて花びらを開く', '下の角の小さな穴から息を吹き込んでふくらませます。上の先を1枚ずつ、バナナの皮をむくように外へめくれば完成です。', () => {
     m.note('inflate', '下から息を吹き込む');
     m.arrow([0, 72], [0, 53], 'push');
-  }, 'mountain');
+  });
   return m.sketch(openTulip());
 }
 
@@ -209,11 +213,10 @@ export function sakura() {
   m.step('花びらの形に切る', '図の太い線のように、丸く切ります。左の辺のところを少しへこませると、桜らしい切れ込みになります。', () => {
     m.mark({ type: 'line', kind: 'cut', points: outline });
     m.stack = trim(m.stack, O, outline);
-  }, 'reverse');
+  });
   m.step('開いて整える', '破れないようにゆっくり開きます。裏返して色の面を出せば、五枚の花びらの完成です。', () => {
     const open = compose(reflection(O, [0, 1]), rotation(-18));
     m.stack = m.stack.map(f => ({ ...f, matrix: open }));
-    for (let k = 0; k < 5; k += 1) m.stack = addCrease(m.stack, O, polar(-90 + k * 36));
-  }, 'reverse');
+  });
   return m;
 }

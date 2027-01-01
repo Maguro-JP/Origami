@@ -5,7 +5,7 @@ import type { CatalogWork } from '../origamiTypes';
 import { LIBRARY, replaceRoute, workHref } from '../route';
 import FoldingMovie from './FoldingMovie';
 import SaveButton from './SaveButton';
-import StepGuide, { StepSheet } from './StepGuide';
+import StepGuide, { focusStepTitle, StepSheet } from './StepGuide';
 import WorkCard from './WorkCard';
 
 const showGuide = (behavior: ScrollBehavior = 'auto') => document.getElementById('guide')?.scrollIntoView({ block: 'start', behavior });
@@ -27,7 +27,7 @@ export default function WorkPage({ work, step, savedIds, onToggleSaved }: Props)
           <h1>{work.title}</h1>
           <p className="lead">{work.description}</p>
           <div className="actions">
-            <button type="button" className="button primary" onClick={() => showGuide()}>折り始める<ArrowDown/></button>
+            <button type="button" className="button primary" onClick={() => { showGuide(); focusStepTitle(); }}>折り始める<ArrowDown/></button>
             <SaveButton wide title={work.title} saved={savedIds.includes(work.id)} onToggle={() => onToggleSaved(work.id)}/>
           </div>
           <dl className="facts">
@@ -47,7 +47,7 @@ export default function WorkPage({ work, step, savedIds, onToggleSaved }: Props)
 
     <section className="wrap section" aria-labelledby="sheet-title">
       <h2 id="sheet-title">全工程を見る</h2>
-      <StepSheet work={work} index={index} onMove={next => { move(next); showGuide(); }}/>
+      <StepSheet work={work} index={index} onMove={next => { move(next); showGuide(); focusStepTitle(); }}/>
     </section>
     <section className="wrap section" aria-labelledby="related-title">
       <h2 id="related-title">次に折るなら</h2>

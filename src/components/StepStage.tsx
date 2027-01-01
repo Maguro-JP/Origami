@@ -13,24 +13,29 @@ const LINES = {
   mountain: { text: '山折り（後ろへ折る）', dash: '8 3 1.4 3' },
   cut: { text: '切る', dash: undefined },
 };
-const ARROWS = { fold: '', behind: '後ろへ折る', crease: '折って、戻す', push: '', insert: 'すき間に差し込む' };
+const ARROWS = { behind: '後ろへ折る', crease: '折って、戻す', creaseBehind: '後ろへ折って、戻す', insert: 'すき間に差し込む' };
 
 /** 図に出てくる記号だけの説明。 */
 function Legend({ marks }: { marks: Mark[] }) {
   const lines = (['valley', 'mountain', 'cut'] as const).filter(kind => marks.some(m => m.type === 'line' && m.kind === kind));
-  const arrows = (['behind', 'crease', 'insert'] as const).filter(kind => marks.some(m => m.type === 'arrow' && m.kind === kind));
-  if (!lines.length && !arrows.length) return null;
+  const arrows = (['behind', 'crease', 'creaseBehind', 'insert'] as const).filter(kind => marks.some(m => m.type === 'arrow' && m.kind === kind));
+  // 記号が無い工程でも場所を取り、工程を進めるボタンの位置が動かないようにする。
+  if (!lines.length && !arrows.length) return <div className="legend"/>;
   return <ul className="legend" aria-label="図の記号">
     {lines.map(kind => <li key={kind}>
       <svg viewBox="0 0 34 10" aria-hidden><line x1="1" y1="5" x2="33" y2="5" stroke={MARK_COLORS[kind]} strokeWidth="2" strokeDasharray={LINES[kind].dash}/></svg>{LINES[kind].text}
     </li>)}
-    {arrows.map(kind => <li key={kind}>
-      <svg viewBox="0 0 34 10" aria-hidden>
-        <line x1="4" y1="5" x2="28" y2="5" stroke={kind === 'behind' ? MARK_COLORS.mountain : 'currentColor'} strokeWidth="1.6" strokeDasharray={kind === 'insert' ? '3 2.4' : undefined}/>
-        <path d="M33 5 26 1.5 27.6 5 26 8.5Z" fill={kind === 'behind' ? '#fff' : 'currentColor'} stroke={kind === 'behind' ? MARK_COLORS.mountain : 'currentColor'}/>
-        {kind === 'crease' && <path d="M1 5 8 1.5 6.4 5 8 8.5Z" fill="currentColor" stroke="currentColor"/>}
-      </svg>{ARROWS[kind]}
-    </li>)}
+    {arrows.map(kind => {
+      const behind = kind === 'behind' || kind === 'creaseBehind';
+      const [color, fill] = behind ? [MARK_COLORS.mountain, '#fff'] : ['currentColor', 'currentColor'];
+      return <li key={kind}>
+        <svg viewBox="0 0 34 10" aria-hidden>
+          <line x1="4" y1="5" x2="28" y2="5" stroke={color} strokeWidth="1.6" strokeDasharray={kind === 'insert' ? '3 2.4' : undefined}/>
+          <path d="M33 5 26 1.5 27.6 5 26 8.5Z" fill={fill} stroke={color}/>
+          {(kind === 'crease' || kind === 'creaseBehind') && <path d="M1 5 8 1.5 6.4 5 8 8.5Z" fill={fill} stroke={color}/>}
+        </svg>{ARROWS[kind]}
+      </li>;
+    })}
   </ul>;
 }
 
@@ -59,13 +64,22 @@ export default function StepStage({ step, finish, colors, label }: Props) {
   return <div className="stage">
     <PaperCanvas box={box} layers={layers} colors={colors} label={label}/>
     <Legend marks={step.marks}/>
-    {clips.length > 0 && <div className="stage-controls">
+    <div className="stage-controls">{clips.length > 0 ? <>
       <button type="button" className="play" onClick={toggle}>
         {playing ? <Pause/> : progress === 1 ? <RotateCcw/> : <Play/>}{playing ? '止める' : progress === 1 ? 'もう一度' : '動きを見る'}
       </button>
       <input type="range" min={0} max={1000} value={Math.round(progress * 1000)} aria-label="折る動き" aria-valuetext={`${Math.round(progress * 100)}%`}
         style={{ '--done': `${progress * 100}%` } as CSSProperties}
-        onChange={event => { setPlaying(false); move(Number(event.target.value) / 1000); }}/>
-    </div>}
+        onChange={event => { setPlaying(false); move(Number(event.target.value) / 1000); }}
+        onKeyDown={event => {
+          const amount = { ArrowRight: 0.05, ArrowUp: 0.05, ArrowLeft: -0.05, ArrowDown: -0.05 }[event.key];
+          if (!amount) return;
+          event.preventDefault();
+          setPlaying(false);
+          move(Math.min(1, Math.max(0, position.current + amount)));
+        }}
+        // 指やマウスで動かした後は、矢印キーを工程の移動に使えるようにする。
+        onPointerUp={event => event.currentTarget.blur()}/>
+    </> : 'この工程には、折る動きがありません'}</div>
   </div>;
 }

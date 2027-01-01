@@ -34,6 +34,7 @@ export const useHash = () => useSyncExternalStore(subscribe, () => window.locati
 
 /** 履歴を増やさずに移る。工程を進めるたびに履歴が増えると、「戻る」で一覧に帰れなくなる。 */
 export function replaceRoute(href: string) {
+  if (href === window.location.hash) return;
   window.history.replaceState(window.history.state, '', href);
   notify();
 }

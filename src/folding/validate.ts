@@ -1,8 +1,9 @@
-import { apply, centroid, contains, determinant, distance, lerp, outline, overlap, sharedEdge, sideOf, signedArea } from './engine';
-import type { Segment, Stack, Vec } from './engine';
+import { apply, beside, centroid, contains, determinant, distance, lerp, outline, samePlace, sharedEdge, sideOf, signedArea, split, withoutHoles } from './engine';
+import type { Segment, Stack } from './engine';
 import type { RecordedStep } from './model';
 
-type Join = { i: number; j: number; edge: Segment; folded: boolean };
+/** 紙がつながっている2つの面。i は j より下にある。paper は境目の紙の上の位置、edge は折った後の位置。 */
+type Join = { i: number; j: number; paper: Segment; edge: Segment; folded: boolean };
 
 export function joinsOf(stack: Stack, cuts: Segment[] = []): { joins: Join[]; torn: string[] } {
   const joins: Join[] = [];
@@ -12,11 +13,13 @@ export function joinsOf(stack: Stack, cuts: Segment[] = []): { joins: Join[]; to
       const [f, g] = [stack[i], stack[j]];
       if (f.sheet !== g.sheet) continue;
       const shared = sharedEdge(f.paper, g.paper);
-      if (!shared || cuts.some(cut => overlap(cut, shared))) continue;
-      const gap = Math.max(...shared.map(p => distance(apply(f.matrix, p), apply(g.matrix, p))));
-      if (gap > 1e-2) { torn.push(`${f.tag || '面'}#${i} と ${g.tag || '面'}#${j} が ${gap.toFixed(2)} 離れている`); continue; }
-      joins.push({ i, j, edge: [apply(f.matrix, shared[0]), apply(f.matrix, shared[1])],
-        folded: determinant(f.matrix) * determinant(g.matrix) < 0 });
+      // はさみで切った所は、つながっていない。
+      for (const paper of shared ? withoutHoles(...shared, cuts) : []) {
+        const gap = Math.max(...paper.map(p => distance(apply(f.matrix, p), apply(g.matrix, p))));
+        if (gap > 1e-2) { torn.push(`${f.tag || '面'}#${i} と ${g.tag || '面'}#${j} が ${gap.toFixed(2)} 離れている`); continue; }
+        joins.push({ i, j, paper, edge: [apply(f.matrix, paper[0]), apply(f.matrix, paper[1])],
+          folded: determinant(f.matrix) * determinant(g.matrix) < 0 });
+      }
     }
   }
   return { joins, torn };
@@ -31,11 +34,10 @@ function findCrossings(stack: Stack, joins: Join[]): string[] {
   const problems = new Set<string>();
   for (const join of joins) {
     const [a, b] = join.edge;
-    const length = distance(a, b);
-    const normal: Vec = [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
-    for (const t of [0.07, 0.31, 0.52, 0.73, 0.94]) {
-      const p = lerp(a, b, t);
-      const near: [Vec, Vec] = [[p[0] - normal[0] * 0.02, p[1] - normal[1] * 0.02], [p[0] + normal[0] * 0.02, p[1] + normal[1] * 0.02]];
+    // 折り目の上を等間隔に調べると、細い紙のすり抜けを見落とす。ほかの紙の辺が届く所で区切り、区間ごとに1点を調べる。
+    for (const part of split(join.edge, outlines)) {
+      const p = lerp(part[0], part[1], 0.5);
+      const near = beside(part);
       const strands: Strand[] = [];
       outlines.forEach((points, z) => {
         if (near.every(q => contains(points, q))) strands.push({ folded: false, z: [z, z] });
@@ -76,27 +78,28 @@ export function validateStack(stack: Stack, cuts: Segment[] = []): string[] {
 
 export const paperArea = (stack: Stack) => stack.reduce((sum, f) => sum + Math.abs(signedArea(f.paper)), 0);
 
-const sheetsOf = (stack: Stack) => [...new Set(stack.map(facet => facet.sheet))].sort().join();
-/** 2つの状態で、紙の同じ部分が同じ場所に置かれているか。 */
+/** 2つの状態で、紙の同じ部分が、同じ場所に同じ向きで置かれているか。片方にしか無い紙は比べない。 */
 const samePlaces = (before: Stack, after: Stack) => [[before, after], [after, before]].every(([from, to]) => from.every(facet => {
   const middle = centroid(facet.paper);
   const match = to.find(f => f.sheet === facet.sheet && contains(f.paper, middle));
   // 中心がちょうど折り筋に乗る面は、反対向きの比較で確かめる。
-  return !match || distance(apply(match.matrix, middle), apply(facet.matrix, middle)) < 1e-2;
+  return !match || samePlace(match.matrix, facet.matrix);
 }));
 
 /** 作品の全工程を調べ、折れない箇所を「工程3: …」の形で返す。空なら、すべて折れる。 */
 export function auditSteps(steps: readonly RecordedStep[]): string[] {
   return steps.flatMap((step, index) => {
-    const { start, stack } = step;
-    const problems = [...validateStack(start, step.startCuts), ...validateStack(stack, step.cuts)];
+    const { start, stack, phases } = step;
+    // 折った後だけでなく、途中の形も調べる。
+    const states = [...new Set([...phases.map(phase => phase.stack), stack])];
+    const problems = [...validateStack(start, step.startCuts), ...states.flatMap(state => validateStack(state, step.cuts))];
     const cut = step.marks.some(mark => mark.type === 'line' && mark.kind === 'cut');
-    const areaOf = (state: Stack, sheet: number) => paperArea(state.filter(facet => facet.sheet === sheet));
-    const changed = start.some(({ sheet }) => Math.abs(areaOf(start, sheet) - areaOf(stack, sheet)) > 0.01);
-    if (changed && !cut) problems.push('切っていないのに、紙の面積が変わっている');
-    // 別の紙に取りかかる工程では、並べ直してよい。
-    const before = steps[index - 1]?.stack ?? start;
-    if (sheetsOf(before) === sheetsOf(start) && !samePlaces(before, start)) problems.push('前の工程の終わりと、形がつながっていない');
+    for (const sheet of new Set(start.map(facet => facet.sheet))) {
+      const [area, rest] = [start, stack].map(state => paperArea(state.filter(facet => facet.sheet === sheet)));
+      if (rest > area + 0.01) problems.push('紙の面積が増えている');
+      if (rest < area - 0.01 && !cut) problems.push('切っていないのに、紙の面積が減っている');
+    }
+    if (index && !samePlaces(steps[index - 1].stack, start)) problems.push('前の工程の終わりと、形がつながっていない');
     return [...new Set(problems)].map(problem => `工程${index + 1}: ${problem}`);
   });
 }

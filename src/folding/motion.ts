@@ -1,6 +1,8 @@
-import { apply, centroid, clip, compose, contains, determinant, IDENTITY, invert, outline, rotation, sharedEdge, signedArea, translation } from './engine';
+import {
+  apply, centroid, clip, compose, contains, determinant, flush, IDENTITY, invert, outline, rotation, samePlace, sharedEdge, signedArea, translation, withoutHoles,
+} from './engine';
 import type { Facet, Matrix, Segment, Stack, Vec } from './engine';
-import { drawAfter, drawBefore, facetAt, FLIP, withoutHoles } from './model';
+import { drawAfter, drawBefore, facetAt, FLIP } from './model';
 import type { Drawing, DrawnFacet, Finish, Mark, Phase, RecordedStep } from './model';
 import { paperArea } from './validate';
 import { boxOf } from './view';
@@ -38,7 +40,7 @@ export type Motion = {
   shift: Vec;
 };
 
-const same = (m: Matrix | null, n: Matrix | null) => m === n || (!!m && !!n && m.every((value, i) => Math.abs(value - n[i]) < 1e-3));
+const same = (m: Matrix | null, n: Matrix | null) => m === n || (!!m && !!n && samePlace(m, n));
 const blend = (m: Matrix, n: Matrix, t: number) => m.map((value, i) => value + (n[i] - value) * t) as unknown as Matrix;
 const clamp = (t: number) => Math.min(1, Math.max(0, t));
 const ease = (t: number) => { const c = clamp(t); return c * c * (3 - 2 * c); };
@@ -72,12 +74,28 @@ function moversOf(from: Stack, to: Stack, behind: Facet[]): Mover[] {
     return { facet, from: a?.matrix ?? null, to: b?.matrix ?? null, under: a?.index ?? index, over: b?.index ?? index, lift,
       group: groupOf(a?.matrix ?? null, b?.matrix ?? null, lift) };
   });
-  // 前後どちらでも同じ平面に続いている継ぎ目には、線を引かない。
+  // 前後どちらでも平らに続いていて、段差も見えない継ぎ目には、線を引かない。
   const seams = movers.map((): Segment[] => []);
+  /** 継ぎ目のうち、動く前（または後）の形で段差の見えない区間。 */
+  const flushIn = (edges: Segment[], m: Omit<Mover, 'edges'>, n: Omit<Mover, 'edges'>, place: 'from' | 'to', level: 'under' | 'over'): Segment[] => {
+    const matrix = m[place];
+    if (!matrix) return edges;
+    const [lower, upper] = m[level] < n[level] ? [m, n] : [n, m];
+    const between = movers.flatMap(other => {
+      const at = other[place];
+      return at && other[level] > lower[level] && other[level] < upper[level] ? [other.facet.paper.map(p => apply(at, p))] : [];
+    });
+    if (!between.length) return edges;
+    const back = invert(matrix);
+    const below = lower.facet.paper.map(p => apply(matrix, p));
+    return edges.flatMap(([p, q]) => flush([apply(matrix, p), apply(matrix, q)], below, between)).map(([p, q]): Segment => [apply(back, p), apply(back, q)]);
+  };
   movers.forEach((m, i) => movers.slice(i + 1).forEach((n, k) => {
     if (m.facet.sheet !== n.facet.sheet || !same(m.from, n.from) || !same(m.to, n.to)) return;
     const edge = sharedEdge(m.facet.paper, n.facet.paper);
-    if (edge) { seams[i].push(edge); seams[i + 1 + k].push(edge); }
+    if (!edge) return;
+    const parts = flushIn(flushIn([edge], m, n, 'from', 'under'), m, n, 'to', 'over');
+    seams[i].push(...parts); seams[i + 1 + k].push(...parts);
   }));
   return movers.map((m, i) => ({ ...m, edges: m.facet.paper.flatMap((p, k) => withoutHoles(p, m.facet.paper[(k + 1) % m.facet.paper.length], seams[i])) }));
 }

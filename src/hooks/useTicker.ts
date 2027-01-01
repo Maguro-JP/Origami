@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import type { RefObject } from 'react';
 
 /** active の間、画面を描き直すたびに、前回からの秒数を渡して呼ぶ。 */
@@ -23,12 +24,17 @@ export function useInView(ref: RefObject<Element | null>, { margin = '0px', once
   const [inView, setInView] = useState(false);
   useEffect(() => {
     if (!ref.current) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      setInView(entry.isIntersecting);
-      if (entry.isIntersecting && once) observer.disconnect();
+    const observer = new IntersectionObserver(entries => {
+      // 速く動かすと、まとめて何件も届く。いまの状態は最後の1件に入っている。
+      const { isIntersecting } = entries[entries.length - 1];
+      setInView(isIntersecting);
+      if (isIntersecting && once) observer.disconnect();
     }, { rootMargin: margin });
     observer.observe(ref.current);
-    return () => observer.disconnect();
+    // 印刷では、まだ画面に入っていない所も紙に載る。
+    const show = () => flushSync(() => setInView(true));
+    if (once) window.addEventListener('beforeprint', show);
+    return () => { observer.disconnect(); window.removeEventListener('beforeprint', show); };
   }, [ref, margin, once]);
   return inView;
 }

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { Bookmark } from 'lucide-react';
 import { findWork } from './catalog';
 import AiWorkPage from './components/AiWorkPage';
@@ -46,7 +47,9 @@ export default function App() {
     // 一覧に切り替わった後で、作品の並びまで移る。
     setTimeout(() => document.getElementById('works')?.scrollIntoView());
   };
-  const showTop = () => {
+  const showTop = (event: MouseEvent) => {
+    // 新しいタブで開くときは、いまのタブをそのままにする。
+    if (event.ctrlKey || event.metaKey || event.shiftKey) return;
     listPosition.current = 0;
     lastWork.current = null;
     if (!workId) window.scrollTo(0, 0);

@@ -71,14 +71,14 @@ function MarkShape({ mark, unit }: { mark: Mark; unit: number }) {
   }
   const { from, to, via } = mark;
   const control = arrowControl(from, to);
-  const behind = mark.kind === 'behind';
+  const behind = mark.kind === 'behind' || mark.kind === 'creaseBehind';
   const color = behind ? MARK_COLORS.mountain : INK;
   const head = (at: Vec, [x, y]: Vec) => <path transform={`translate(${at[0]} ${at[1]}) rotate(${Math.atan2(at[1] - y, at[0] - x) * 180 / Math.PI}) scale(${unit})`} d="M0,0 L-4.6,-2.3 L-3.6,0 L-4.6,2.3 Z"
     fill={behind ? PAPER_BACK : color} stroke={color} strokeWidth={0.7} strokeLinejoin="round"/>;
   return <g>
     <path d={lineOf(mark)} fill="none" strokeLinejoin="round" stroke={color} strokeWidth={unit * 0.8} strokeDasharray={mark.kind === 'insert' ? `${unit * 1.3} ${unit * 1.1}` : undefined}/>
     {head(to, via?.[via.length - 1] ?? control)}
-    {mark.kind === 'crease' && head(from, via?.[0] ?? control)}
+    {(mark.kind === 'crease' || mark.kind === 'creaseBehind') && head(from, via?.[0] ?? control)}
   </g>;
 }
 

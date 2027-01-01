@@ -77,6 +77,8 @@ export function rotation(degrees: number, [x, y]: Vec = [0, 0]): Matrix {
 
 export const translation = (x: number, y: number): Matrix => [1, 0, 0, 1, x, y];
 export const determinant = (m: Matrix) => m[0] * m[3] - m[1] * m[2];
+/** 2つの行列が、紙を同じ場所に同じ向きで置くか。 */
+export const samePlace = (m: Matrix, n: Matrix) => m.every((value, i) => Math.abs(value - n[i]) < 1e-3);
 export const distance = (a: Vec, b: Vec) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const lerp = (a: Vec, b: Vec, t: number): Vec => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
 export const mirror = (p: Vec, a: Vec, b: Vec) => apply(reflection(a, b), p);
@@ -239,6 +241,62 @@ export function overlap([a, b]: Segment, [c, d]: Segment): Segment | null {
   const start = Math.max(0, Math.min(along(c), along(d)));
   const end = Math.min(length, Math.max(along(c), along(d)));
   return end - start > 1e-2 ? [lerp(a, b, start / length), lerp(a, b, end / length)] : null;
+}
+
+/** 辺のうち、holes と重なる区間を取り除いた残り。 */
+export function withoutHoles(p: Vec, q: Vec, holes: readonly Segment[]): Segment[] {
+  const length = distance(p, q);
+  if (length < 1e-4) return [];
+  const at = (v: Vec) => ((v[0] - p[0]) * (q[0] - p[0]) + (v[1] - p[1]) * (q[1] - p[1])) / length ** 2;
+  const spans = holes.filter(([a, b]) => Math.abs(sideOf(a, p, q)) < 1e-3 && Math.abs(sideOf(b, p, q)) < 1e-3)
+    .map(([a, b]) => [at(a), at(b)].sort((m, n) => m - n)).filter(([from, to]) => to > 0 && from < 1).sort((m, n) => m[0] - n[0]);
+  const result: Segment[] = [];
+  let start = 0;
+  for (const [from, to] of [...spans, [1, 1]]) {
+    if (from - start > 1e-3) result.push([lerp(p, q, start), lerp(p, q, from)]);
+    start = Math.max(start, to);
+  }
+  return result;
+}
+
+/**
+ * 線分を、ほかの図形の辺が届く所で区切る。ごく短い区間は省く。
+ * 区切りの間では紙の重なり方が変わらないため、真ん中の1点を調べれば、その区間のすべてが分かる。
+ */
+export function split([p, q]: Segment, shapes: readonly (readonly Vec[])[]): Segment[] {
+  const length = distance(p, q);
+  const at = (v: Vec) => ((v[0] - p[0]) * (q[0] - p[0]) + (v[1] - p[1]) * (q[1] - p[1])) / length ** 2;
+  const stops = shapes.flatMap(points => points.flatMap((c, i): number[] => {
+    const d = points[(i + 1) % points.length];
+    const [sc, sd] = [sideOf(c, p, q), sideOf(d, p, q)];
+    if (Math.abs(sc) < 1e-3) return [at(c)];
+    return Math.abs(sd) >= 1e-3 && sc * sd < 0 ? [at(lerp(c, d, sc / (sc - sd)))] : [];
+  })).filter(t => t > 0 && t < 1).sort((a, b) => a - b);
+  return [...stops, 1].flatMap((to, i): Segment[] => {
+    const from = i ? stops[i - 1] : 0;
+    return (to - from) * length > 0.05 ? [[lerp(p, q, from), lerp(p, q, to)]] : [];
+  });
+}
+
+/** 線分の真ん中のすぐわきにある、両側の点。 */
+export function beside([p, q]: Segment, gap = 0.02): [Vec, Vec] {
+  const [x, y] = lerp(p, q, 0.5);
+  const length = distance(p, q);
+  const [nx, ny] = [-(q[1] - p[1]) / length * gap, (q[0] - p[0]) / length * gap];
+  return [[x - nx, y - ny], [x + nx, y + ny]];
+}
+
+/**
+ * 平らに続く継ぎ目のうち、段差の見えない区間。
+ * lower は両側の面のうち下にある方、between は2つの面の間に重なっている紙。
+ * 下の面の上に別の紙が載っている所では、継ぎ目がその紙の端に当たるため、線が見える。
+ */
+export function flush(seam: Segment, lower: readonly Vec[], between: readonly (readonly Vec[])[]): Segment[] {
+  if (!between.length) return [seam];
+  return split(seam, between).filter(part => {
+    const inside = beside(part).find(p => contains(lower, p));
+    return !inside || !between.some(shape => contains(shape, inside));
+  });
 }
 
 /**
