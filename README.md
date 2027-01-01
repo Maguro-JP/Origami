@@ -63,15 +63,26 @@
 | 名前 | 用途 | 必須か |
 |---|---|---|
 | `OPENAI_API_KEY` | 折り方の案を作るときに使う API キー | 任意 |
-| `AI_PASSPHRASE` | この API を使う人を確かめる合言葉。推測されにくい、16文字以上の文字列にします | AI を使うなら必須 |
+| `AI_PASSPHRASE` | この API を使う人を確かめる合言葉。推測されにくい、16〜200文字の文字列にします | AI を使うなら必須 |
 | `OPENAI_MODEL` | 使うモデルの名前 | 任意。既定は `gpt-6-luna` |
 | `PORT` | 手元で API を動かすポート番号 | 任意。既定は `8787` |
 
-手元で使うときは、`.env.example` を `.env` に写して値を入れます。
+手元で使うときは、`.env.example` を `.env` に写して値を入れます。合言葉は引用符の中に書きます。引用符が無いと、`#` から後ろが消えるためです。
+Vercel で使うときは、プロジェクトの「Environment Variables」に同じ名前で入れ、公開し直します。こちらは引用符を付けません。
+
+手元のサーバー（`npm run dev`）を動かしたまま、次のように呼び出せます。
+
+```bash
+curl -X POST http://localhost:8787/api/generate \
+  -H 'Content-Type: application/json' \
+  -d '{"subject":"小さな鳥","level":"beginner","passphrase":"your-passphrase-here"}'
+```
+
+`subject` は題材、`level` は難しさ（`beginner`、`intermediate`、`advanced`）です。
 
 AI が動くのは、API キーと合言葉の両方がそろったときだけです。どちらかが欠けていれば、料金のかからない、決まった見本を返します。API キーだけで動くと、URL を知っている人なら誰でも使え、その料金が持ち主にかかるためです。
 
-合言葉を知っている人が使う回数には、上限がありません。使い過ぎに備えて、OpenAI の[設定画面](https://platform.openai.com/settings/)の「Limits」で月の上限額を決め、「Enforce a hard limit」を有効にしておいてください。上限に達すると、それ以上は呼び出せなくなります。
+合言葉を知っている人が使う回数には、上限がありません。使い過ぎに備えて、OpenAI の[設定画面](https://platform.openai.com/settings/)の「Limits」で月の上限額を決め、「Enforce a hard limit」を有効にしておいてください。上限に達すると呼び出せなくなりますが、反映が遅れて少し超えることがあります。
 
 ## 公開（Vercel）
 

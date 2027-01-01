@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto';
 import OpenAI from 'openai';
 import { z } from 'zod';
-import { aiSettings } from './_ai.js';
+import { aiSettings, MAX_PASSPHRASE_LENGTH } from './_ai.js';
 
 type Request = { method?: string; body?: unknown };
 type Response = {
@@ -16,7 +16,7 @@ const inputSchema = z.object({
   paperSize: z.string().trim().min(1).max(40).default('15cm × 15cm'),
   paperThicknessMm: z.number().min(0.05).max(0.5).default(0.1),
   constraints: z.string().max(500).optional(),
-  passphrase: z.string().max(200).optional(),
+  passphrase: z.string().max(MAX_PASSPHRASE_LENGTH).optional(),
 });
 
 /** これより短い折り線や狭い紙は、図に描けない。 */

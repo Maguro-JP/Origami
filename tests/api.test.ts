@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { after, before, beforeEach, test } from 'node:test';
+import { inspect } from 'node:util';
 import generate from '../api/generate';
 import app from '../server/index';
 
@@ -61,10 +62,10 @@ async function post(body: unknown) {
 }
 
 test('設定がそろうまでは、見本を返し、AI を呼ばない', async () => {
-  const settings = [{}, { key: KEY }, { passphrase: PASSPHRASE }, { key: KEY, passphrase: PASSPHRASE.slice(0, 15) }];
+  const settings = [{}, { key: KEY }, { passphrase: PASSPHRASE }, { key: KEY, passphrase: PASSPHRASE.slice(0, 15) }, { key: KEY, passphrase: 'a'.repeat(201) }];
   for (const setting of settings) {
     setUp(setting);
-    const { status, body } = await post({ ...request, passphrase: setting.passphrase });
+    const { status, body } = await post(request);
     assert.equal(status, 200);
     assert.equal(body.mode, 'demo');
     assert.equal(body.title, '小さな鳥の折り紙');
@@ -95,11 +96,18 @@ test('合言葉が合えば、AI の案を、未検証だと断って返す', as
   assert.equal(sent.length, 1);
   assert.equal(sent[0].authorization, `Bearer ${KEY}`);
   assert.equal(sent[0].body.model, 'gpt-6-luna');
-  assert.ok(Number(sent[0].body.max_completion_tokens) > 0, '1回の長さに上限が無い');
+  const limit = Number(sent[0].body.max_completion_tokens);
+  assert.ok(limit > 0 && limit <= 16_000, '1回の長さの上限が無いか、大きすぎる');
   const text = JSON.stringify(sent[0].body);
   assert.match(text, /小さな鳥/);
   assert.match(text, /1枚で作る/);
   assert.ok(!text.includes(PASSPHRASE), '合言葉を AI に送っている');
+});
+
+test('長さの上限ちょうどの合言葉も使える', async () => {
+  const passphrase = 'a'.repeat(200);
+  setUp({ key: KEY, passphrase });
+  assert.equal((await post({ ...request, passphrase })).body.mode, 'ai');
 });
 
 test('使うモデルは、設定で変えられる', async () => {
@@ -132,14 +140,16 @@ test('AI の案が使えない形なら、利用者に渡さない', async t => 
   assert.equal(sent.length, Object.keys(broken).length);
 });
 
-test('AI 側が失敗したときは、そう伝え、自動ではやり直さない', async t => {
-  t.mock.method(console, 'error', () => {});
+test('AI 側が失敗したときは、そう伝え、自動ではやり直さず、合言葉を記録に残さない', async t => {
+  const log = t.mock.method(console, 'error', () => {});
   setUp({ key: KEY, passphrase: PASSPHRASE });
   for (const [count, status] of [401, 429, 500, 503].entries()) {
     replyStatus = status;
     assert.equal((await post({ ...request, passphrase: PASSPHRASE })).status, 502);
     assert.equal(sent.length, count + 1, `${status} の後に、もう一度呼んでいる`);
   }
+  assert.equal(log.mock.callCount(), 4);
+  assert.ok(!inspect(log.mock.calls.map(call => call.arguments), { depth: 10 }).includes(PASSPHRASE));
 });
 
 test('受け付けない呼び方を断る', async () => {
@@ -171,4 +181,20 @@ test('公開先にある API は、手元のサーバーにもある', async () 
   assert.ok(names.includes('generate'));
   for (const name of names) assert.notEqual((await fetch(`${origin}/api/${name}`)).status, 404, name);
   assert.equal((await fetch(`${origin}/api/unknown`)).status, 404);
+});
+
+test('api/ の中の読み込みには、.js を付ける', () => {
+  // 公開先は1ファイルずつ変換して動かすので、拡張子が無いと起動に失敗する。手元では付けなくても動いてしまう。
+  const folder = new URL('../api/', import.meta.url);
+  for (const name of readdirSync(folder)) {
+    for (const [, path] of readFileSync(new URL(name, folder), 'utf8').matchAll(/from '(\.[^']*)'/g)) assert.match(path, /\.js$/, name);
+  }
+});
+
+test('AI を待つ時間は、公開先で関数が止められる時間より短い', () => {
+  const root = new URL('../', import.meta.url);
+  const wait = /timeout: ([\d_]+)/.exec(readFileSync(new URL('api/generate.ts', root), 'utf8'));
+  assert.ok(wait, '待つ時間に上限が無い');
+  const { maxDuration } = JSON.parse(readFileSync(new URL('vercel.json', root), 'utf8')).functions['api/generate.ts'];
+  assert.ok(Number(wait[1].replaceAll('_', '')) < maxDuration * 1000);
 });
