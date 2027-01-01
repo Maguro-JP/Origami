@@ -32,7 +32,7 @@
 | `src/classicWorks.ts`、`src/expandedWorks.ts` | 作品の題名、材料、紙の色など |
 | `src/components/` | 画面の部品 |
 | `src/route.ts`、`src/search.ts`、`src/storage.ts` | URL、検索、ブラウザーへの保存 |
-| `api/`、`server/` | AI で折り方の案を作る API。`api/` が公開用、`server/` が手元用 |
+| `api/`、`server/` | AI で折り方の案を作る API。処理は `api/` にだけ書く。`server/` は、それを手元で動かすだけ |
 
 ## 言葉をそろえる
 
@@ -55,6 +55,8 @@
 - 作品は `classicWorks` か `expandedWorks` のどちらか一方にだけ書く。両方に書くと二重に並ぶ。
 - `origamiTypes.ts` の `OrigamiWork` は、ブラウザーに保存済みのデータの形。項目の名前と意味を変えない。
 - AI が作った折り方には、折れるか確かめていないことを必ず表示する。
+- AI の API は、合言葉を確かめてから動かす。API キーだけで動く形に戻さない。他人が使った分の料金が、持ち主にかかるため。
+- ライブラリを足す、更新するときは `npm install` を使い、`package-lock.json` も一緒にコミットする。`npm audit` で、既知の弱点が0件なのを確かめる。
 - 紙の色は `#rrggbb` で書く。陰の色を計算するため。
 - 文字は13px以上、押せる所は高さ38px以上にする。
 - GitHub Actions は置かない。検査は手元の `npm test` と、公開時の `npm run build` で行う。
