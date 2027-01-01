@@ -9,6 +9,7 @@ const PUBLISHED_IDS = [
   'crane', 'fox', 'tulip', 'boat', 'star', 'butterfly', 'dog-face', 'cat-face', 'rabbit', 'fish', 'jumping-frog', 'lily', 'heart', 'masu-box',
   'fortune-teller', 'samurai-helmet', 'paper-airplane', 'waterbomb', 'cup', 'envelope', 'corner-bookmark', 'pinwheel', 'ninja-star',
   'tadpole-fish', 'sakura', 'iris', 'tulip-bloom', 'sailboat', 'simple-house', 'pocket-book', 'coaster', 'bow', 'modular-cube',
+  'yakko', 'hakama', 'trick-boat', 'catamaran', 'cicada', 'sanbo', 'piano', 'morning-glory',
 ];
 
 test('公開済みの作品が、すべて1回ずつ並んでいる', () => {

@@ -327,3 +327,58 @@ export const ribbon: Drawing = [
   })),
   face([[-6, -10], [6, -10], [6, 10], [-6, 10]], 0, true, 1),
 ];
+
+/**
+ * 前後に開いて立たせた二そう舟。stack は、舟が上下に並んだ平らな状態。
+ * t が 0 なら半分に折って重ねた形、1 なら舟の口を開いて立たせた形になる。
+ * 紙は伸びないため、舟の先の位置は、口を開いた角度から決まる。
+ */
+export function twinHulls(stack: Stack): Morph {
+  const named = (side: number, part: string) => stack.filter(f => f.tag.startsWith(`${part}${side > 0 ? 'Low' : 'High'}`));
+  const inner = stack.filter(f => f.tag === '' || f.tag.startsWith('door'));
+  const hulls = [-1, 1].map(side => ({ side, sole: named(side, 'sole'), foot: named(side, 'foot'), bow: named(side, 'bow') }));
+  const mix = (...parts: [number, Vec3][]): Vec3 => [0, 1, 2].map(i => parts.reduce((sum, [weight, p]) => sum + weight * p[i], 0)) as unknown as Vec3;
+  return t => {
+    const [lean, open] = [25 * t, 50 * t];
+    const [a, b] = [cos(open), Math.SQRT2 * sin(open)];
+    const swing = Math.atan2(b, a) - Math.acos(Math.min(1, 1 / Math.hypot(a, b)));
+    const panels = hulls.flatMap(({ side, sole, foot, bow }) => {
+      // up は底から上へ、out は内側の壁から外へ測った長さ。
+      const at = (x: number, up: number, out = 0): Vec3 =>
+        [x, side * ((25 - up) * sin(lean) + out * cos(lean)), (up - 25) * cos(lean) + out * sin(lean)];
+      const ends = [-1, 1].map(end => {
+        const [keel, rim, middle] = [at(end * 25, 0), at(end * 25, 25 * cos(open), 25 * sin(open)), at(0, 25)];
+        const tip = at(end * 25 * (1 + Math.cos(swing)), 25 * Math.cos(swing), 25 * Math.SQRT2 * Math.sin(swing));
+        const part = (facets: Stack) => facets.filter(f => f.tag.endsWith(end < 0 ? 'L' : 'R'));
+        return [
+          lift(part(foot), [limit([0, 0], [end * 25, side * 25], [end * 50, 0], t > 0)], ([x, y]) => {
+            const [low, far] = [Math.abs(y) / 25, (Math.abs(x) - Math.abs(y)) / 50];
+            return mix([low, keel], [far, tip], [1 - low - far, middle]);
+          }),
+          lift(part(bow), [beyond(0, end * 25, end, t > 0)], ([x, y]) => {
+            const [low, far] = [Math.abs(y) / 25, Math.abs(x) / 25 - 1];
+            return mix([low, keel], [far, tip], [1 - low - far, rim]);
+          }),
+        ];
+      });
+      const layers = [
+        lift(inner, [beyond(1, 0, side, true)], ([x, y]) => at(x, 25 - Math.abs(y))),
+        ...ends.map(([web]) => web), ...ends.map(([, bowSide]) => bowSide),
+        lift(sole, [], ([x, y]) => at(x, (25 - Math.abs(y)) * cos(open), (25 - Math.abs(y)) * sin(open))),
+      ];
+      return side < 0 ? layers.reverse() : layers;
+    });
+    return project(panels, { azimuth: -28 * t, elevation: 32 * t, shading: t, exact: true });
+  };
+}
+
+/** 三方。底は1辺25の正方形で、壁の高さは12.5。向かい合うふちから、先のとがった耳が水平に出る。 */
+export function offeringBox(): Drawing {
+  const [w, h, ear] = [12.5, 12.5, 25];
+  const wall = (a: Vec, b: Vec) => plate([[...a, 0], [...b, 0], [...b, h], [...a, h]], { both: true });
+  return project([
+    plate([[-w, -w, 0], [w, -w, 0], [w, w, 0], [-w, w, 0]], { both: true }),
+    wall([-w, -w], [w, -w]), wall([w, -w], [w, w]), wall([w, w], [-w, w]), wall([-w, w], [-w, -w]),
+    ...[-1, 1].map(side => plate([[side * w, -w, h], [side * (w + ear / 2), -w, h], [side * (w + ear), 0, h], [side * (w + ear / 2), w, h], [side * w, w, h]], { both: true })),
+  ], { azimuth: 30, elevation: 34, exact: true });
+}

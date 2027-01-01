@@ -13,7 +13,7 @@ const point = ([x, y]: Vec) => `(${x.toFixed(1)}, ${y.toFixed(1)})`;
 const JAPANESE = { valley: '谷折り', mountain: '山折り' };
 
 /** 平らになるまで折らず、くせだけをつける工程。折り線は目安なので、折った後の形とは比べない。 */
-const HINTED: Record<string, number> = { butterfly: 6, 'masu-box': 6 };
+const HINTED: Record<string, number> = { butterfly: 6, 'masu-box': 6, piano: 7 };
 
 const linesOf = (marks: Mark[]) => marks.flatMap(mark => mark.type === 'line' && mark.kind !== 'cut'
   ? mark.points.slice(1).map((q, i) => ({ kind: mark.kind as 'valley' | 'mountain', points: [mark.points[i], q] as const })) : []);
