@@ -31,6 +31,7 @@
 | `src/recipes/` | 作品ごとの折り方。立体の完成図は `finish.ts` |
 | `src/classicWorks.ts`、`src/expandedWorks.ts` | 作品の題名、材料、紙の色など |
 | `src/components/` | 画面の部品 |
+| `src/i18n/` | 表示する言語。`messages.tsx` は画面の文、`en/` は作品と工程の英語の文 |
 | `src/route.ts`、`src/search.ts`、`src/storage.ts` | URL、検索、ブラウザーへの保存 |
 | `api/`、`server/` | AI で折り方の案を作る API。処理は `api/` にだけ書く。`server/` は、それを手元で動かすだけ |
 
@@ -57,6 +58,8 @@
 - AI が作った折り方には、折れるか確かめていないことを必ず表示する。
 - AI の API は、合言葉を確かめてから動かす。API キーだけで動く形に戻さない。他人が使った分の料金が、持ち主にかかるため。
 - ライブラリを足す、更新するときは `npm install` を使い、`package-lock.json` も一緒にコミットする。`npm audit` で、既知の弱点が0件なのを確かめる。
+- 画面に出す文を部品に直接書かない。`src/i18n/messages.tsx` に、全部の言語の分を書く。入口の無い `Studio.tsx` だけは日本語のまま。
+- 日本語の折り方や作品の情報を直したら、`src/i18n/en/` の同じ所も直す。抜けと数字の違いは試験で見つかるが、意味の違いは見つからない。
 - 紙の色は `#rrggbb` で書く。陰の色を計算するため。
 - 文字は13px以上、押せる所は高さ38px以上にする。
 - GitHub Actions は置かない。検査は手元の `npm test` と、公開時の `npm run build` で行う。
@@ -66,9 +69,10 @@
 1. `src/recipes/` に折り方の関数を書く。`Model` を作り、1工程ごとに `m.step(題名, 説明, 折る操作)` を呼ぶ。折り線の位置と、谷折り・山折りの向きは、折った結果から自動で引かれる。
 2. 完成形が立体なら `m.sketch(...)` で完成図を渡す。目や窓などの描き込みは `m.decorate(...)` で足す。
 3. `src/classicWorks.ts` か `src/expandedWorks.ts` に、作品の情報と `recipe` を足す。漢字の題名には `reading`（読みがな）を付ける。
-4. `tests/catalog.test.ts` の `PUBLISHED_IDS` に ID を足す。
-5. `npm test` を通す。破れ、すり抜け、工程のつながり、折り線の向き、輪郭の抜け、動きの飛びが調べられる。
-6. `npm run dev` で開き、図と説明文が合っているか、動きが自然かを目で見る。計算の検査では、説明文の誤りは見つからない。
+4. `src/i18n/en/` の同じ名前のファイル（`classicTexts.ts` か `expandedTexts.ts`）に、英語の題名、説明、材料、全工程の文を足す。`m.note` で新しい文を使ったら、`messages.tsx` の `notes` にも足す。
+5. `tests/catalog.test.ts` の `PUBLISHED_IDS` に ID を足す。
+6. `npm test` を通す。破れ、すり抜け、工程のつながり、折り線の向き、輪郭の抜け、動きの飛びが調べられる。
+7. `npm run dev` で開き、図と説明文が合っているか、動きが自然かを目で見る。計算の検査では、説明文の誤りは見つからない。
 
 折る操作の書き方は次のとおり。
 
@@ -83,6 +87,12 @@
 | `m.flip()`、`m.rotate(角度)` | 紙の向きを変える。続きの折りは、次の工程に分ける |
 
 折り筋をつける操作と折る操作は、同じ工程に混ぜない。混ぜると、作るときにエラーになる。
+
+## 言語を足す手順
+
+1. `src/i18n/languages.ts` の `LANGUAGES` に、言語の記号と名前を足す。
+2. `npm run typecheck` でエラーになった所（`messages.tsx` と `src/i18n/index.ts`）に、訳を足す。作品の文は `en/` と同じ形で、言語ごとのフォルダーに置く。
+3. `tests/screens.test.tsx` の英語の試験と同じものを、足した言語でも動かす。
 
 ## 確かめ方
 
