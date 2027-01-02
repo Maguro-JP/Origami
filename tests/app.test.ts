@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { catalog } from '../src/catalog';
+import { chooseLanguage } from '../src/i18n/languages';
 import { parseRoute, workHref } from '../src/route';
 import { NO_FILTER, searchWorks } from '../src/search';
 import { readAiWorks } from '../src/storage';
@@ -50,6 +51,24 @@ test('分類と、保存した作品でしぼり込める', () => {
   assert.ok(titles({ category: '動物' }).every(title => catalog.find(work => work.title === title)?.category === '動物'));
   assert.deepEqual(titles({ onlySaved: true }, ['fox']), ['きつねの顔']);
   assert.deepEqual(titles({ onlySaved: true, category: '植物' }, ['fox']), []);
+});
+
+test('日本語でも英語でも探せる', () => {
+  assert.ok(titles({ query: 'crane' }).includes('伝統的な鶴'));
+  assert.ok(titles({ query: 'Shuriken' }).includes('手裏剣'));
+  assert.ok(titles({ query: 'animals frog' }).includes('ぴょんぴょんカエル'));
+  // 英字は単語の頭だけを見る。car で card や scarf は出さない。
+  assert.ok(!titles({ query: 'ane' }).includes('伝統的な鶴'));
+});
+
+test('表示する言語は、URL、前に選んだもの、ブラウザーの順に決まる', () => {
+  assert.equal(chooseLanguage('', null, ['ja-JP', 'en']), 'ja');
+  assert.equal(chooseLanguage('', null, ['en-GB', 'ja']), 'en');
+  assert.equal(chooseLanguage('', null, ['fr', 'ja']), 'ja');
+  assert.equal(chooseLanguage('', null, ['fr-FR']), 'en');
+  assert.equal(chooseLanguage('', 'en', ['ja']), 'en');
+  assert.equal(chooseLanguage('?lang=ja', 'en', ['en']), 'ja');
+  assert.equal(chooseLanguage('?lang=toString', 'constructor', ['ja']), 'ja');
 });
 
 /** 公開済みの保存先の名前。変えると、利用者のブラウザーに残っている作品が読めなくなる。 */

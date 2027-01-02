@@ -9,6 +9,8 @@ import SaveButton from '../src/components/SaveButton';
 import Studio from '../src/components/Studio';
 import WorkPage from '../src/components/WorkPage';
 import type { OrigamiWork } from '../src/origamiTypes';
+import { LanguageContext, lookUp, stepTexts, workText } from '../src/i18n';
+import { MESSAGES } from '../src/i18n/messages';
 import { NO_FILTER } from '../src/search';
 import { useSavedIds } from '../src/storage';
 
@@ -28,6 +30,35 @@ for (const work of catalog) {
       if (step < steps.length) assert.ok(html.includes(steps[step].instruction));
       else assert.ok(html.includes('できあがり'));
     });
+  });
+}
+
+const JAPANESE = /[ぁ-んァ-ヶ一-龠々ー。、「」]/;
+const inEnglish = (screen: ReactElement) => render(<LanguageContext.Provider value="en">{screen}</LanguageContext.Provider>);
+
+for (const work of catalog) {
+  test(`${work.title}: 英語の文がそろい、英語の画面に日本語が残らない`, () => {
+    const { steps } = modelOf(work);
+    const texts = stepTexts(work, 'en');
+    assert.notEqual(workText(work, 'en').title, work.title);
+    assert.equal(texts.length, steps.length);
+    assert.equal(workText(work, 'en').materials.length, work.materials.length);
+    for (const { title, instruction } of texts) assert.ok(title.length <= 48 && /[.!)]$/.test(instruction), `${title}: ${instruction}`);
+    for (const step of steps) for (const mark of step.marks) if (mark.type === 'note') assert.doesNotMatch(lookUp(MESSAGES.en.notes, mark.text), JAPANESE);
+    for (const step of [...steps.keys(), steps.length]) {
+      const html = inEnglish(<WorkPage work={work} step={step} savedIds={[]} onToggleSaved={nothing}/>);
+      assert.doesNotMatch(html, JAPANESE);
+      if (step === steps.length) assert.match(html, /All done!/);
+    }
+  });
+
+  test(`${work.title}: 英語の文の数字が、日本語と合う`, () => {
+    // 寸法と枚数を訳し間違えると、折れない紙を用意させてしまう。
+    const sizes = (text: string) => (text.normalize('NFKC').match(/\d+(?:\.\d+)?(?= ?(?:cm|mm|分(?!の)|min))/g) ?? []).sort();
+    const english = workText(work, 'en');
+    assert.deepEqual(sizes(english.time), sizes(work.time));
+    assert.deepEqual(sizes(english.paperSize), sizes(work.paperSize));
+    stepTexts(work, 'en').forEach((text, i) => assert.deepEqual(sizes(text.instruction), sizes(modelOf(work).steps[i].instruction), text.title));
   });
 }
 
@@ -66,6 +97,13 @@ test('AIの作品には、折れるか確かめていないことを示す', () 
   assert.match(html, /図はありません/);
 });
 
+test('英語の画面でも、AIの作品が未確認だと示し、作ったときの文はそのまま出す', () => {
+  const html = inEnglish(<AiWorkPage work={aiWork} saved={false} onToggleSaved={nothing}/>);
+  assert.match(html, /No one has checked whether it can actually be folded/);
+  assert.match(html, /試作の作品/);
+  assert.match(html, /Medium/);
+});
+
 test('AIに案を作らせる画面では、合言葉を伏せ字で受け取り、未検証だと断る', () => {
   const html = render(<Studio onCreate={nothing}/>);
   assert.match(html, /合言葉<input type="password"/);
@@ -88,6 +126,9 @@ test('一覧に作品が並び、見つからないときは戻し方を示す',
     assert.doesNotMatch(library({}), /AI作品/);
     assert.match(library({}, [aiWork]), /試作の作品/);
     assert.match(library({ query: 'どこにも無い言葉' }), /条件に合う作品がありません[\s\S]*すべての作品を見る/);
+    const english = inEnglish(<Library filter={NO_FILTER} onFilter={nothing} aiWorks={[]} savedIds={[]} onToggleSaved={nothing}/>);
+    assert.doesNotMatch(english, JAPANESE);
+    assert.match(english, /Traditional Crane[\s\S]*Medium/);
     assert.match(library({ onlySaved: true }), /まだ保存した作品がありません/);
   } finally { Reflect.deleteProperty(globalThis, 'window'); }
 });

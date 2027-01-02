@@ -3,18 +3,22 @@ import { Pause, Play } from 'lucide-react';
 import type { Model } from '../folding/model';
 import { movieFrame, movieOf } from '../folding/movie';
 import { boxOf } from '../folding/view';
+import { useMessages } from '../i18n';
 import { prefersReducedMotion, useInView, useTicker } from '../hooks/useTicker';
 import { PaperCanvas } from './PaperDrawing';
 import type { PaperColors } from './PaperDrawing';
 
 type Props = {
   model: Model; colors: PaperColors; title: string;
+  /** 工程の題名。表示する言語のもの。 */
+  stepTitles: readonly string[];
   /** 開いたときから動かし、終わったら最初に戻って繰り返す。 */
   loop?: boolean;
 };
 
 /** 完成した作品を見せて、最初の1枚から折り上がるまでを再生する。 */
-export default function FoldingMovie({ model, colors, title, loop = false }: Props) {
+export default function FoldingMovie({ model, colors, title, stepTitles, loop = false }: Props) {
+  const t = useMessages();
   const stage = useRef<HTMLDivElement>(null);
   const inView = useInView(stage);
   // 動きを減らす設定のときは、自分から動かさない。
@@ -42,15 +46,14 @@ export default function FoldingMovie({ model, colors, title, loop = false }: Pro
   const { finish, steps } = model;
   const done = [{ drawing: finish.drawing, marks: finish.marks }];
   const frame = movie && time !== null ? movieFrame(movie, time) : { step: steps.length, box: boxOf(done), layers: done };
-  const current = steps[frame.step];
   return <figure className="movie" ref={stage}>
-    <PaperCanvas box={frame.box} layers={frame.layers} colors={colors} label={`${title}の${started ? '折り方の動き' : '完成図'}`}/>
+    <PaperCanvas box={frame.box} layers={frame.layers} colors={colors} label={started ? t.foldingMotion(title) : t.finishedPicture(title)}/>
     <figcaption>
       <button type="button" className="movie-toggle" onClick={toggle}>
         {playing ? <Pause/> : <Play/>}
-        <span>{playing ? '止める' : started ? '続きを見る' : '折る様子を見る'}</span>
+        <span>{playing ? t.pause : started ? t.resume : t.watch}</span>
       </button>
-      <span className="movie-step">{current ? <><b>{frame.step + 1}</b> / {steps.length}　{current.title}</> : <>{title}　完成</>}</span>
+      <span className="movie-step">{frame.step < steps.length ? <><b>{frame.step + 1}</b> / {steps.length}　{stepTitles[frame.step]}</> : <>{title}　{t.finished}</>}</span>
     </figcaption>
   </figure>;
 }

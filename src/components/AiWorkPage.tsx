@@ -1,10 +1,9 @@
 import { ArrowLeft } from 'lucide-react';
+import { lookUp, useMessages } from '../i18n';
 import type { OrigamiWork, Point2D, StepGeometry } from '../origamiTypes';
 import { LIBRARY } from '../route';
 import { MARK_COLORS } from './PaperDrawing';
 import SaveButton from './SaveButton';
-
-const FOLD_NAMES = { valley: '谷折り', mountain: '山折り', reverse: '向きの指定なし' };
 
 /** AI が返した座標をそのまま描く。折れるかどうかは確かめていない。 */
 function GeometryDiagram({ geometry, label }: { geometry: StepGeometry; label: string }) {
@@ -25,26 +24,27 @@ type Props = { work: OrigamiWork; saved: boolean; onToggleSaved: () => void };
 
 /** 以前に AI で作り、このブラウザーに保存した作品。 */
 export default function AiWorkPage({ work, saved, onToggleSaved }: Props) {
+  const t = useMessages();
   return <article className="work ai-work wrap">
-    <a className="back" href={LIBRARY}><ArrowLeft/>作品一覧</a>
+    <a className="back" href={LIBRARY}><ArrowLeft/>{t.library}</a>
     <div className="work-copy">
       <h1>{work.title}</h1>
       <p className="lead">{work.description}</p>
-      <p className="notice">AIが考えた構成案です。折れるかどうかは確かめていません。</p>
+      <p className="notice">{t.aiNotice}</p>
       <div className="actions"><SaveButton wide title={work.title} saved={saved} onToggle={onToggleSaved}/></div>
       <dl className="facts">
-        <div><dt>難しさ</dt><dd>{work.difficulty}</dd></div>
-        <div><dt>時間の目安</dt><dd>{work.time}</dd></div>
-        <div className="fact-wide"><dt>紙の大きさ</dt><dd>{work.paperSize}</dd></div>
-        <div className="fact-wide"><dt>用意するもの</dt><dd><ul>{work.materials.map((item, i) => <li key={i}>{item}</li>)}</ul></dd></div>
+        <div><dt>{t.difficulty}</dt><dd>{lookUp(t.difficulties, work.difficulty)}</dd></div>
+        <div><dt>{t.time}</dt><dd>{work.time}</dd></div>
+        <div className="fact-wide"><dt>{t.paperSize}</dt><dd>{work.paperSize}</dd></div>
+        <div className="fact-wide"><dt>{t.materials}</dt><dd><ul>{work.materials.map((item, i) => <li key={i}>{item}</li>)}</ul></dd></div>
       </dl>
     </div>
     <section className="section" aria-labelledby="ai-steps">
-      <h2 id="ai-steps">折り方の案</h2>
+      <h2 id="ai-steps">{t.aiSteps}</h2>
       <ol className="ai-steps">{work.steps.map((step, i) => <li key={i}>
-        {canDraw(step.geometry) ? <div className="ai-figure"><GeometryDiagram geometry={step.geometry} label={`工程${i + 1}の紙の形と折り線`}/></div>
-          : <div className="ai-figure ai-figure-empty">図はありません</div>}
-        <div><h3><b>{i + 1}</b>{step.title}</h3><p>{step.instruction}</p><small>{FOLD_NAMES[step.fold]}</small></div>
+        {canDraw(step.geometry) ? <div className="ai-figure"><GeometryDiagram geometry={step.geometry} label={t.aiDiagram(i + 1)}/></div>
+          : <div className="ai-figure ai-figure-empty">{t.noDiagram}</div>}
+        <div><h3><b>{i + 1}</b>{step.title}</h3><p>{step.instruction}</p><small>{t.folds[step.fold]}</small></div>
       </li>)}</ol>
     </section>
   </article>;

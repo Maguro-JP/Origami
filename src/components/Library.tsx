@@ -1,6 +1,7 @@
 import { useMemo } from 'react';
 import { ArrowRight, Search, X } from 'lucide-react';
 import { catalog, categories, findWork, modelOf } from '../catalog';
+import { lookUp, stepTexts, useLanguage, useMessages, workText } from '../i18n';
 import type { OrigamiWork } from '../origamiTypes';
 import { workHref } from '../route';
 import { NO_FILTER, searchWorks } from '../search';
@@ -8,6 +9,7 @@ import type { Filter } from '../search';
 import FoldingMovie from './FoldingMovie';
 import WorkCard from './WorkCard';
 
+/** 保存済みの AI 作品に入っている分類の値。画面には、言語ごとの名前を出す。 */
 const AI_CATEGORY = 'AI作品';
 
 type Props = {
@@ -16,6 +18,8 @@ type Props = {
 };
 
 export default function Library({ filter, onFilter, aiWorks, savedIds, onToggleSaved }: Props) {
+  const t = useMessages();
+  const language = useLanguage();
   const works = useMemo(() => [...catalog, ...aiWorks], [aiWorks]);
   const found = searchWorks(works, filter, savedIds);
   const crane = findWork('crane')!;
@@ -26,33 +30,33 @@ export default function Library({ filter, onFilter, aiWorks, savedIds, onToggleS
     <section className="hero">
       <div className="wrap">
         <div className="hero-copy">
-          <h1>一枚の紙から、<br/><em>物語</em>がはじまる。</h1>
-          <p>{catalog.length}の作品を、折る動きのついた図で案内します。<br/>紙を一枚用意して、折ってみませんか。</p>
+          <h1>{t.heroTitle}</h1>
+          <p>{t.heroLead(catalog.length)}</p>
           <div className="actions">
-            <a className="button primary" href={workHref(crane.id)}>鶴を折ってみる<ArrowRight/></a>
-            <button type="button" className="button" onClick={() => document.getElementById('works')?.scrollIntoView()}>作品をさがす</button>
+            <a className="button primary" href={workHref(crane.id)}>{t.foldCrane}<ArrowRight/></a>
+            <button type="button" className="button" onClick={() => document.getElementById('works')?.scrollIntoView()}>{t.findWorks}</button>
           </div>
         </div>
-        <FoldingMovie loop model={modelOf(crane)} colors={crane.colors} title={crane.title}/>
+        <FoldingMovie loop model={modelOf(crane)} colors={crane.colors} title={workText(crane, language).title} stepTitles={stepTexts(crane, language).map(step => step.title)}/>
       </div>
     </section>
 
     <section className="wrap section" id="works" aria-labelledby="works-title">
-      <div className="section-head"><h2 id="works-title">作品をさがす</h2><p aria-live="polite">{found.length}作品</p></div>
+      <div className="section-head"><h2 id="works-title">{t.findWorks}</h2><p aria-live="polite">{t.workCount(found.length)}</p></div>
       <div className="search">
         <Search/>
-        <input type="search" value={filter.query} aria-label="作品名やキーワード" placeholder="作品名やキーワード（例: つる、箱）" onChange={event => set({ query: event.target.value })}/>
-        {filter.query && <button type="button" aria-label="検索の文字を消す" onClick={() => set({ query: '' })}><X/></button>}
+        <input type="search" value={filter.query} aria-label={t.searchLabel} placeholder={t.searchExample} onChange={event => set({ query: event.target.value })}/>
+        {filter.query && <button type="button" aria-label={t.clearSearch} onClick={() => set({ query: '' })}><X/></button>}
       </div>
-      <div className="chips" role="group" aria-label="しぼり込み">
+      <div className="chips" role="group" aria-label={t.filters}>
         {['', ...categories, ...(aiWorks.length ? [AI_CATEGORY] : [])].map(name =>
-          <button type="button" key={name} aria-pressed={filter.category === name} onClick={() => set({ category: name })}>{name || 'すべて'}</button>)}
-        <button type="button" className="chip-saved" aria-pressed={filter.onlySaved} onClick={() => set({ onlySaved: !filter.onlySaved })}>保存した作品</button>
+          <button type="button" key={name} aria-pressed={filter.category === name} onClick={() => set({ category: name })}>{name ? lookUp({ ...t.categories, [AI_CATEGORY]: t.aiWorks }, name) : t.all}</button>)}
+        <button type="button" className="chip-saved" aria-pressed={filter.onlySaved} onClick={() => set({ onlySaved: !filter.onlySaved })}>{t.savedWorks}</button>
       </div>
       <div className="cards">{found.map(work => <WorkCard key={work.id} work={work} saved={savedIds.includes(work.id)} onToggleSaved={() => onToggleSaved(work.id)}/>)}</div>
       {!found.length && <div className="empty">
-        <p>{filter.onlySaved && !savedIds.length ? 'まだ保存した作品がありません。作品の右上にあるしおりの印を押すと、ここに集まります。' : '条件に合う作品がありません。'}</p>
-        {filtered && <button type="button" className="button" onClick={() => onFilter(NO_FILTER)}>すべての作品を見る</button>}
+        <p>{filter.onlySaved && !savedIds.length ? t.nothingSaved : t.nothingFound}</p>
+        {filtered && <button type="button" className="button" onClick={() => onFilter(NO_FILTER)}>{t.showAll}</button>}
       </div>}
     </section>
   </>;

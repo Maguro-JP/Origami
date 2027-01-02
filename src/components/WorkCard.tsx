@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { modelOf } from '../catalog';
 import { useInView } from '../hooks/useTicker';
+import { lookUp, useLanguage, useMessages, workText } from '../i18n';
 import type { CatalogWork, OrigamiWork } from '../origamiTypes';
 import { workHref } from '../route';
 import PaperDrawing from './PaperDrawing';
@@ -17,12 +18,14 @@ function Picture({ work }: { work: CatalogWork }) {
 type Props = { work: CatalogWork | OrigamiWork; saved: boolean; onToggleSaved: () => void };
 
 export default function WorkCard({ work, saved, onToggleSaved }: Props) {
+  const t = useMessages();
+  const { title, time } = workText(work, useLanguage());
   return <article className="card">
     <a href={workHref(work.id)} id={`card-${work.id}`}>
-      {'recipe' in work ? <Picture work={work}/> : <span className="card-picture card-picture-empty">完成図なし</span>}
-      <h3>{work.title}</h3>
-      <p><span>{work.difficulty}</span><span>{work.time}</span></p>
+      {'recipe' in work ? <Picture work={work}/> : <span className="card-picture card-picture-empty">{t.noPicture}</span>}
+      <h3>{title}</h3>
+      <p><span>{lookUp(t.difficulties, work.difficulty)}</span><span>{time}</span></p>
     </a>
-    <SaveButton title={work.title} saved={saved} onToggle={onToggleSaved}/>
+    <SaveButton title={title} saved={saved} onToggle={onToggleSaved}/>
   </article>;
 }
