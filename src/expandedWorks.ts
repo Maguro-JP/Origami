@@ -3,6 +3,7 @@ import { goldfish } from './recipes/animals';
 import { bow, modularCube } from './recipes/ornaments';
 import { iris, sakura, tulipBloom } from './recipes/plants';
 import { coaster, pocketBook } from './recipes/tools';
+import { flappingBird, penguin, pig, swan, wallet, whale } from './recipes/traditionalMore';
 import { cicada, hakama, morningGlory, piano, sanbo, trickBoat, twinBoat, yakko } from './recipes/traditional';
 import { sailboat, simpleHouse } from './recipes/vehicles';
 
@@ -97,5 +98,35 @@ export const expandedWorks: CatalogWork[] = [
     id: 'morning-glory', title: 'あさがお', reading: '朝顔', category: '植物', difficulty: '初級', time: '4分',
     description: '真ん中に白いひし形の模様が出る、夏の花。',
     paperSize: '15cm × 15cm', materials: ['正方形の折り紙 1枚'], colors: ['#6a5fc9'], recipe: morningGlory,
+  },
+  {
+    id: 'swan', title: '白鳥', reading: 'はくちょう', category: '動物', difficulty: '初級', time: '6分',
+    description: '長い首をすっと伸ばした、白い体の鳥。紙の色は羽の模様になります。',
+    paperSize: '15cm × 15cm', materials: ['正方形の折り紙 1枚'], colors: ['#5b9bd0'], recipe: swan,
+  },
+  {
+    id: 'whale', title: 'くじら', reading: '鯨', category: '動物', difficulty: '初級', time: '5分',
+    description: '大きな頭と、ぴょんと上がった尾。5工程で折れます。',
+    paperSize: '15cm × 15cm', materials: ['正方形の折り紙 1枚', '白いペンか丸シール（目をつける場合）'], colors: ['#2f6f9f'], recipe: whale,
+  },
+  {
+    id: 'penguin', title: 'ペンギン', category: '動物', difficulty: '初級', time: '6分',
+    description: '白いおなかと色の背中で、足元を開くと立つペンギン。',
+    paperSize: '15cm × 15cm', materials: ['正方形の折り紙 1枚', '白いペンか丸シール（目をつける場合）'], colors: ['#3a4a63'], recipe: penguin,
+  },
+  {
+    id: 'flapping-bird', title: 'はばたく鳥', reading: 'はばたくとり', category: '動物', difficulty: '中級', time: '12分',
+    description: '尾を引くと羽が動く鳥。途中までは鶴と同じ折り方です。',
+    paperSize: '15cm × 15cm', materials: ['正方形の折り紙 1枚'], colors: ['#d9603b'], recipe: flappingBird,
+  },
+  {
+    id: 'pig', title: 'ぶた', reading: '豚', category: '動物', difficulty: '中級', time: '12分',
+    description: '4本の足で立つ、なだらかな背中のぶた。途中までは二そう舟と同じ折り方です。',
+    paperSize: '15cm × 15cm', materials: ['正方形の折り紙 1枚', 'ペン（目を描く場合）'], colors: ['#e58a9b'], recipe: pig,
+  },
+  {
+    id: 'wallet', title: '財布', reading: 'さいふ', category: '実用品', difficulty: '初級', time: '7分',
+    description: 'おみせやさんごっこに使える、白いふちの財布。',
+    paperSize: '15cm × 15cm', materials: ['正方形の折り紙 1枚'], colors: ['#b5483a'], recipe: wallet,
   },
 ];

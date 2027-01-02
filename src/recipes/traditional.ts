@@ -84,7 +84,7 @@ export function hakama() {
 }
 
 /** 二そう舟の基本形。上下に舟が1つずつ並んだ六角形で、舟の胴の手前の面は sole、左右の先は、手前の面を bow、奥の面を foot と名付ける。 */
-function doubleBoatBase(m: Model) {
+export function doubleBoatBase(m: Model) {
   m.step('縦横に折り筋をつける', '白い面を上にして置きます。縦半分、横半分に、それぞれ折って開きます。', () => {
     m.crease(() => m.fold([0, -50], [0, 50], [-50, 0])); m.crease(() => m.fold([-50, 0], [50, 0], [0, -50]));
   });
@@ -217,9 +217,8 @@ export function sanbo() {
   return m.sketch(offeringBox());
 }
 
-const PIANO: Camera = { azimuth: 24, elevation: 28 };
-export function piano() {
-  const m = new Model(newSheet(square));
+/** ピアノと財布に共通の、家の形。手前の紙は top、奥の紙は base、屋根は roof と名付ける。 */
+export function houseBase(m: Model) {
   m.step('半分に折る', '白い面を上にして置き、上の辺を下の辺に重ねて半分に折ります。折った辺が上に来ます。', () => m.bring([0, -50], [0, 50], { retag: 'top' }));
   m.step('縦の中心に折り筋をつける', '左右の辺を重ねて半分に折り、開きます。', () => m.crease(() => m.fold(O, [0, 50], [-50, 25])));
   m.step('左右を中央へ折る', '左右の辺を、中心の折り筋に合わせて折ります。', () => {
@@ -234,6 +233,12 @@ export function piano() {
       m.arrow([side * 1.5, 40], [side * 46, 40]);
     }
   });
+}
+
+const PIANO: Camera = { azimuth: 24, elevation: 28 };
+export function piano() {
+  const m = new Model(newSheet(square));
+  houseBase(m);
   m.step('真ん中を折り上げる', '真ん中の手前の紙を、屋根の下の線で上へ折り上げます。', () => m.fold([-50, 25], [50, 25], [0, 50], { tags: ['top', 'top-1', 'top1'], retag: 'keys' }));
   m.step('半分に折り返す', '折り上げた部分の上の辺を、下の折り目に合わせて折り返します。ここが鍵盤になります。', () => m.fold([-50, 12.5], [50, 12.5], O, { tags: ['keys'] }));
   const flat = m.stack;

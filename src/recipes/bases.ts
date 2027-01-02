@@ -87,6 +87,29 @@ export function petalFold(m: Model, back = false) {
   m.fold(raised, b, [H, -H / 2], { tags: [wing], place, quiet: true });
 }
 
+/** 折り筋から鶴の基本形までの共通の工程。 */
+export function birdBaseSteps(m: Model) {
+  const { tip, a, b, raised } = petalPoints;
+  squareBaseSteps(m);
+  m.step('左右と上に折り筋をつける', '手前の1枚の左右の下の辺を、中心線に合わせて折って開きます。裏側も同じように折って開きます。続けて、上の三角を折り下げて開きます。', () => {
+    m.crease(() => {
+      m.fold(tip, a, [-M, M], { tags: ['F', 'Lf'] }); m.fold(tip, b, [M, M], { tags: ['F', 'Rf'] });
+      m.fold(tip, a, [-M, M], { tags: ['B', 'Lb'], place: 'back', quiet: true }); m.fold(tip, b, [M, M], { tags: ['B', 'Rb'], place: 'back', quiet: true });
+    });
+    m.crease(() => m.fold(a, b, [0, 0]));
+    m.note('repeat', '左右は裏側も同じ');
+  });
+  m.step('手前を細長く持ち上げる', '下の角の手前の1枚を持ち上げ、上の折り筋で折り返します。左右の辺が中心に寄ってきて、細長いひし形になります。', () => {
+    m.arrow(tip, raised);
+    petalFold(m);
+  });
+  m.step('裏側も持ち上げる', '裏側も同じように、下の角の1枚を持ち上げてたたみます。これが「鶴の基本形」です。', () => {
+    m.arrow(tip, raised, 'behind');
+    m.note('repeat', '裏側も同じ');
+    petalFold(m, true);
+  });
+}
+
 /**
  * 口を開き、左右の端どうしを合わせるように平らにつぶす。兜や船で使う。
  * 頂点が原点にあり、左右の辺が45度で下がっている形を前提にする。
